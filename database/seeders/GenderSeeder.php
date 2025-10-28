@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Gender;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -16,12 +15,13 @@ class GenderSeeder extends Seeder
     {
         $genders = [ 
             [
-                'ar'=> 'ذكر'
+                'en' => 'Male'
             ],
             [
-                'ar'=> 'انثى'
+                'en' => 'Female'
             ],
-         ];
+        ];
+        
 
          
         DB::table('genders')->delete();
@@ -30,7 +30,7 @@ class GenderSeeder extends Seeder
         {
             Gender::create([
             
-                'gender_name' => $gender['ar']
+                'gender_name' => $gender['en']
             ]);
         }
     

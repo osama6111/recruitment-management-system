@@ -11,6 +11,15 @@ use Illuminate\Http\Request;
 class OrderCommentsController extends Controller 
 {
 
+  public function __construct()
+  {
+
+    $this->middleware('permission:Order Pendings', ['only' => ['index']]);
+    $this->middleware('permission:Order Pendings Change Status', ['only' => ['edit', 'update']]);
+ 
+
+  }
+
   /**
    * Display a listing of the resource.
    *
@@ -18,13 +27,14 @@ class OrderCommentsController extends Controller
    */
   public function index()
   {
+    // $ordercomments = OrderComment::all();
+    $ordercomments = OrderComment::with([
+      'order:id,serial_number,client_nationality,client_id', // تأكد من تضمين client_id
+      'order.client:id,client_name,company'
+    ])->paginate(10);
 
-      $ordercomments = OrderComment::paginate(10);
 
-      return view('pages.ordercomments.index', compact('ordercomments'));
-
-
-    
+    return view('pages.ordercomments.index', compact('ordercomments'));
   }
 
   /**
@@ -94,13 +104,13 @@ class OrderCommentsController extends Controller
       {
           $commit ->delete();
 
-          toastr()->success('تم استرجاع الطلب بنجاح');
+          toastr()->success('The request has been successfully retrieved.');
           return redirect()->route('orders.index');
           
       }
       else
       {
-        toastr()->error('خطا في استرجاع الطلب');
+        toastr()->error('Error retrieving the request.');
         return redirect()->route('orders.index');
       }
 

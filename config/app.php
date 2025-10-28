@@ -5,6 +5,9 @@ use Illuminate\Support\ServiceProvider;
 
 return [
 
+    // ini_set('memory_limit', '256M'), // أو 512M أو 1G حسب الحاجة
+
+
     /*
     |--------------------------------------------------------------------------
     | Application Name
@@ -83,7 +86,7 @@ return [
     |
     */
 
-    'locale' => 'ar',
+    'locale' => 'en',
 
     /*
     |--------------------------------------------------------------------------
@@ -96,7 +99,7 @@ return [
     |
     */
 
-    'fallback_locale' => 'ar',
+    'fallback_locale' => 'en',
 
     /*
     |--------------------------------------------------------------------------
@@ -168,8 +171,11 @@ return [
         // App\Providers\BroadcastServiceProvider::class,
         App\Providers\EventServiceProvider::class,
         App\Providers\RouteServiceProvider::class,
-        App\Providers\InterviewRepositoryProvider::class,
         App\Providers\RatingRepositoryProvider::class,
+        App\Providers\OrderRepositoryProvider::class,
+        Spatie\Permission\PermissionServiceProvider::class,
+        Fx3costa\LaravelChartJs\Providers\ChartjsServiceProvider::class,
+
 
 
     ])->toArray(),

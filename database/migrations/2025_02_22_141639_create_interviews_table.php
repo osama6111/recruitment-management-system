@@ -14,7 +14,7 @@ class CreateInterviewsTable extends Migration {
 			$table->string('date_day');
 			$table->string('time_day');
 			// $table->string('postion_id')->unsigned();
-			$table->foreignId('location_id')->constrained('locations')->onDelete('cascade');
+			$table->string('location');
 			$table->tinyInteger('interview_type');
 			$table->tinyInteger('close_status')->default(0);
 

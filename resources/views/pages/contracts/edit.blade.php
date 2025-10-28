@@ -45,13 +45,13 @@
                             <div class="row">
                                 <div class="col col-lg-6">
                                     <div class="form-group">
-                                        <label for="examplesection1"> الـعـامـل </label>
+                                        <label for="examplesection1"> {{  trans('pages/workers/labels.worker_name') }} </label>
                                         <input readonly type="text" class="form-control" id="worker_name" name="worker_name" value="{{ old('worker_name', $contracts ->worker->worker_name) }}">
                                     </div>
                                 </div>
                                 <div class="col col-lg-6">
                                     <div class="form-group">
-                                        <label for="examplesection1"> الـعـمـيـل </label>
+                                        <label for="examplesection1"> {{  trans('pages/clients/labels.client_name') }} </label>
                                         <input readonly type="text" class="form-control" id="client_name" name="client_name" value="{{ old('client_name', $contracts ->order->client->client_name) }}">
                                     </div>
                                 </div>
@@ -61,13 +61,13 @@
                             <div class="row">
                                 <div class="col col-lg-6">
                                     <div class="form-group">
-                                        <label for="examplesection1"> الراتب الحالي </label>
+                                        <label for="examplesection1">{{  trans('pages/workers/labels.current_salary') }}</label>
                                         <input type="number" class="form-control" id="current_salary" name="current_salary" value="{{ old('current_salary', $contracts ->worker->worker_detail->current_salary) }}">
                                     </div>
                                 </div>
                                 <div class="col col-lg-6">
                                     <div class="form-group">
-                                        <label for="examplesection1"> الراتب المتوقع </label>
+                                        <label for="examplesection1"> {{  trans('pages/workers/labels.asking_sallary') }}</label>
                                         <input type="number" class="form-control" id="asking_sallary" name="asking_sallary" value="{{ old('asking_sallary', $contracts ->worker->worker_detail->asking_sallary) }}">
                                     </div>
                                 </div>
@@ -96,7 +96,7 @@
 
 							</div>
                             <div class="modal-footer">
-                                <button class="btn ripple btn-primary" type="submit">حفظ</button>
+                                <button class="btn ripple btn-primary" type="submit">{{  trans('pages/workers/default.save') }}</button>
                             </div>
 						</div>
 					</div>

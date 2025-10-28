@@ -41,55 +41,94 @@
 									<table class="table text-md-nowrap" id="example1">
 										<thead>
 											<tr>
-												<th class="wd-lg-16p"> {{  trans('pages/ordercompletions/labels.order_id') }}  </th>
-												<th class="wd-lg-16p tx-right">  {{  trans('pages/ordercompletions/labels.client_id') }}  </t>
-												<th class="wd-lg-16p tx-right">  {{  trans('pages/ordercompletions/labels.completion_date') }}  </t>
-													<th class="wd-lg-16p tx-right">  {{  trans('pages/ordercompletions/labels.total_paid') }}  </t>
-	
-												<th class="wd-lg-16p tx-right"> {{  trans('pages/ordercompletions/default.processes') }}  </th>
+												@if(auth()->user()->can('Order Completions View Serial Number'))  
+												<th class="wd-lg-14p"> {{  trans('pages/orders/labels.serial_number') }}  </th>
+												@endif
+												@if(auth()->user()->can('Order Completions View Client Name'))  
+												<th class="wd-lg-14p">  {{  trans('pages/ordercompletions/labels.client_id') }}  </t>
+												@endif
+												@if(auth()->user()->can('Order Completions View Company'))  
+												<th class="wd-lg-14p">{{ trans('pages/clients/labels.company') }}</th>
+												@endif
+												@if(auth()->user()->can('Order Completions View Order Location')) 
+												<th class="wd-lg-14p">{{ trans('pages/orders/labels.client_nationality') }}</th>
+												@endif
+												@if(auth()->user()->can('Order Completions View Completion Date'))  
+												<th class="wd-lg-14p">  {{  trans('pages/ordercompletions/labels.completion_date') }}  </t>
+												@endif
+												@if(auth()->user()->can('Order Completions View Total Paid'))  
+												<th class="wd-lg-14p">  {{  trans('pages/ordercompletions/labels.total_paid') }}  </t>
+												@endif
+												@if(auth()->user()->can('Order Completions View Actions')) 
+												<th class="wd-lg-14p"> {{  trans('pages/ordercompletions/default.processes') }}  </th>
+												@endif
 											</tr>
 										</thead>
 										<tbody>
 											@forelse ($ordercompletions as $ordercompletion)
 											<tr>
-												<td>{{ $ordercompletion ->order_id }}</td>
+
+												@if(auth()->user()->can('Order Completions View Serial Number'))  
+												<td>{{ $ordercompletion ->order->serial_number }}</td>
+												@endif
+												@if(auth()->user()->can('Order Completions View Client Name'))  
 												<td>{{ $ordercompletion ->order->client->client_name }}</td>
+												@endif
+												@if(auth()->user()->can('Order Completions View Company'))  
+												<td>{{ $ordercompletion->order->client->company }}</td>
+												@endif
+												@if(auth()->user()->can('Order Completions View Order Location')) 
+												<td>{{ $ordercompletion->order->client_nationality }}</td>
+												@endif
+												@if(auth()->user()->can('Order Completions View Completion Date'))  
 												<td>{{ $ordercompletion ->completion_date }}</td>
+												@endif
+												@if(auth()->user()->can('Order Completions View Total Paid'))  
 												<td>{{ $ordercompletion ->total_paid }}</td>
-	
+												@endif
+												@if(auth()->user()->can('Order Completions View Actions')) 
 												<td>
-	
-	
 																					
-												<div class="dropdown dropright">
-													<button aria-expanded="false" aria-haspopup="true" class="btn ripple btn-primary"
-													data-toggle="dropdown" type="button">  اخـتـر </button>
-													<div class="dropdown-menu" style="top: 10px !important;">
-							
-	
-															<form action="{{ Route('ordercompletions.update', $ordercompletion ->id) }}" method="post">
-	
-															@method('put')
-															@csrf
-																<button class="dropdown-item" type="submit"> <i class="las la-eye"></i>  استرجاع </button> 
-															</form>
-	
-														
-	
-	
+													<div class="dropdown dropright">
+														<button aria-expanded="false" aria-haspopup="true" class="btn ripple btn-primary"
+														data-toggle="dropdown" type="button">  {{  trans('pages/ordercompletions/default.choice') }} </button>
+														<div class="dropdown-menu" style="top: 10px !important;">
+															@if(auth()->user()->can('Orders View Status'))
+															<a class="dropdown-item" href="{{ route('orders.show', $ordercompletion->order->id) }}">
+																<i class="las la-eye"></i> {{ trans('pages/orders/default.change_status') }}
+															</a>
+															@endif
+
+															@if(auth()->user()->can('Order Completions Back'))
+
+															<form action="{{ route('ordercompletions.update', $ordercompletion->id) }}" method="POST">
+																@csrf
+																@method('PUT')
+
+																<button class="dropdown-item" type="submit"><i class="fas fa-edit"></i> Back</button>
+																
+															<form>																
+															@endif
+		
+															
+
+		
+														</div>
 													</div>
-												</div>
-												
+													
+		
+		 
+														 
+		
+													</td>
+												@endif
 	
-	 
-													 
-	
-												</td>
+
 											</tr>
 	
 											@empty
 												<tr>
-													<td colspan="7"> لا تـوجـد بـيـانـات لـعـرضـهـا </td>
+													<td colspan="7"> {{  trans('pages/ordercompletions/default.No_data_available_to_display') }}</td>
 												</tr>
 	
 	
@@ -97,6 +136,8 @@
 										@endforelse
 										</tbody>
 									</table>
+									{!! $ordercompletions -> withQueryString()->links('vendor.pagination.custom') !!}
+
 								</div>
 							</div> 
 

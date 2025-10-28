@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Order;
 use App\Models\OrderStatus;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -17,18 +16,23 @@ class OrderStatusSeeder extends Seeder
     {
         $order_data = [ 
             [
-                'ar'=> 'جاري العمل علية'
+                'en' => 'In Progress',
+                'tag' => 'text-primary'
             ],
             [
-                'ar'=> 'طلب معلق '
+                'en' => 'Pending',
+                'tag' => 'text-info'
             ],
             [
-                'ar'=> 'طلب مكتمل  '
+                'en' => 'Completed',
+                'tag' => 'text-success'
             ],
             [
-                'ar'=> 'طلب مرفوض '
+                'en' => 'Rejected',
+                'tag' => 'text-danger'
             ]
-         ];
+        ];
+        
 
          
         DB::table('order_status')->delete();
@@ -39,7 +43,9 @@ class OrderStatusSeeder extends Seeder
         {
             OrderStatus::create([
             
-                'status_name' => $data['ar']
+                'status_name' => $data['en'],
+                'spinners' => $data['tag']
+
             ]);
         }
     }

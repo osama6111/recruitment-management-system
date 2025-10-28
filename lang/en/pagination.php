@@ -13,11 +13,18 @@ return [
     |
     */
 
-    'previous' => '&laquo; الـسـابـق',
-    'next' => 'الـتـالـي &raquo;',
-    "Showing" => "إظهار",
-    "results"=> "نتائج",
-    'to' => 'الـي',
-    'of' => 'مـن'
+    // 'previous' => '&laquo; Previous',
+    // 'next' => 'Next &raquo;',
+    // "Showing" => "Showing",
+    // "results" => "Results",
+    // 'to' => 'To',
+    // 'of' => 'Of'
+
+
+        'previous' => '&laquo; Previous',
+        'next' => 'Next &raquo;',
+        'showing' => 'Showing :from to :to of :total results',
+    
+
 
 ];

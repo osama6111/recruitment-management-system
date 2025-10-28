@@ -12,15 +12,15 @@ class Client extends Model
     protected $primaryKey = 'id';   
     public $timestamps = true;
 
-    public function company()
-    {
-        return $this->belongsTo(Company::class);
-    }
+    // public function company()
+    // {
+    //     return $this->belongsTo(Company::class);
+    // }
 
-    public function field()
-    {
-        return $this->belongsTo(Field::class);
-    }
+    // public function field()
+    // {
+    //     return $this->belongsTo(Field::class);
+    // }
 
     public function orders()
     {

@@ -6,23 +6,65 @@ use Flasher\Laravel\Http\Request;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Carbon\Carbon;
 
 class Order extends Model 
 {
 
     protected $table = 'orders';
 
-    protected $fillable = ['client_id', 'serial_number', 'price_total', 'payment_total',  'order_date', 'order_status_id', 'interview_counter', 'worker_counter', 'sharing_status', 'order_transfer_file'];
+    protected $fillable = ['client_id', 'client_nationality', 'serial_number', 'price_total', 'payment_total',  'order_date', 'order_status_id', 'interview_counter', 'worker_counter', 'sharing_status', 'order_transfer_file'];
     protected $primaryKey = 'id';  
-    public $timestamps = false;
+    public $timestamps = true;
 
 
 
         // تعريف Scope لحالة الطلب "قيد المتابعة"
-        public function scopePending(Builder $query)
+        public function scopeWorking(Builder $query)
         {
             return $query->where('order_status_id', 1);
         }
+        public function scopePending(Builder $query)
+        {
+            return $query->where('order_status_id', 2);
+        }
+        public function scopeComplete(Builder $query)
+        {
+            return $query->where('order_status_id', 3);
+        }
+        public function scopeCancel(Builder $query)
+        {
+            return $query->where('order_status_id', 4);
+        }
+
+        public function scopeFilters($query, $filters)
+        {
+            $query
+                ->when($filters['client_name'] ?? null, fn($q, $client_name) => 
+                    $q->whereHas('client', fn($q) => 
+                        $q->where('client_name', 'like', "%{$client_name}%")
+                    )
+                )
+                ->when($filters['serial_number'] ?? null, fn($q, $serial_number) => 
+                    $q->where('serial_number', $serial_number)
+                )
+                ->when($filters['status'] ?? null, fn($q, $status) => 
+                    $q->where('order_status_id', $status)
+                )
+                ->when($filters['fromDate'] ?? null, fn($q, $fromDate) => 
+                    $q->whereDate('created_at', '>=', Carbon::parse($fromDate)->toDateString())
+                )
+                ->when($filters['toDate'] ?? null, fn($q, $toDate) => 
+                    $q->whereDate('created_at', '<=', Carbon::parse($toDate)->toDateString())
+                );
+        }
+        
+
+        
+        
+
+   
+
     
 
 
@@ -43,13 +85,13 @@ class Order extends Model
     }
     public function orderComments()
     {
-        return $this->hasMany(OrderComment::class, 'order_id');
+        return $this->hasOne(OrderComment::class, 'order_id');
     }
 
     // علاقة الطلب مع الإكمالات
     public function orderCompletions()
     {
-        return $this->hasMany(OrderCompletion::class, 'order_id');
+        return $this->hasOne(OrderCompletion::class, 'order_id');
     }
 
     // علاقة الطلب مع التفاصيل
@@ -67,7 +109,7 @@ class Order extends Model
     // علاقة الطلب مع المرفوضين
     public function orderRejections()
     {
-        return $this->hasMany(OrderRejection::class, 'order_id');
+        return $this->hasOne(OrderRejection::class, 'order_id');
     }
 
     // علاقة الطلب مع التقييمات
@@ -200,24 +242,32 @@ class Order extends Model
     }
 
 
-    public static function getAvaliableWorkersAjax($order_id , $ajax_status)
+    public static function getAvaliableWorkersAjax($order_id = null , $ajax_status)
     {
         $workers_array = [];
      
         $orderId = $order_id;
   
-        $rejection = RejectionArray::where('order_id', $orderId)->pluck('worker_id')->toArray();
-        $acceptance = AcceptanceArray::where('order_id', $orderId)->pluck('worker_id')->toArray();
+        // $rejection = RejectionArray::where('order_id', $orderId)->pluck('worker_id')->toArray();
+        // $acceptance = AcceptanceArray::where('order_id', $orderId)->pluck('worker_id')->toArray();
+        $Contracr_array = Contract::select('worker_id')->pluck('worker_id')->toArray();
+
   
-        $workers_array = array_merge($rejection, $acceptance);
+        // $workers_array = array_merge($rejection, $acceptance);
   
+
         $workers = Worker::
-        with(['worker_detail.nationality', 'worker_detail.potition', 'residence_status'])
-        ->whereNotIn('id', $workers_array)
-        ->get();
+            with([
+                'worker_detail' => function ($query) {
+                    $query->select('worker_id', 'nationality', 'current_salary', 'asking_sallary', 'postion_id')
+                    ->with(['potition:id,postion_name']);
+                },
+                'residence_status:id,residence_status_name'
+            ])
+            ->whereNotIn('id', $Contracr_array)
+            ->get();
   
-  
-       if( $ajax_status == true )
+       if($ajax_status)
        {
             return response()->json($workers);
        }else{

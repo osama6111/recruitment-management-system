@@ -7,9 +7,19 @@ use App\Models\Order;
 use App\Models\OrderRejection;
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class OrderRejectionsController extends Controller 
 {
+
+  public function __construct()
+  {
+
+      $this->middleware('permission:Order Refunds', ['only' => ['index']]);
+      $this->middleware('permission:Order Refunds Change Status', ['only' => ['edit', 'update']]);
+      
+  }
+
 
   /**
    * Display a listing of the resource.
@@ -18,7 +28,11 @@ class OrderRejectionsController extends Controller
    */
   public function index()
   {
-      $orderrejections = OrderRejection::paginate(10);
+      // $orderrejections = OrderRejection::all();
+      $orderrejections = OrderRejection::with([
+        'order:id,serial_number,client_nationality,client_id', // تأكد من تضمين client_id
+        'order.client:id,client_name,company'
+      ])->paginate(10);
 
     return view('pages.orderrejections.index', compact('orderrejections'));
     
@@ -112,6 +126,20 @@ class OrderRejectionsController extends Controller
   public function destroy($id)
   {
     
+  }
+  public function rejection_file_download($id)
+  {
+      $orderrejections = OrderRejection::findOrFail($id);
+      $filePath = $orderrejections->rejection_file;
+
+      if (!Storage::disk('public')->exists($filePath)) {
+          return response()->json([
+              'success' => false,
+              'message' => 'File Not Exsist'
+          ], 404);
+      }
+
+      return response()->download(storage_path("app/public/{$filePath}"));
   }
   
 }

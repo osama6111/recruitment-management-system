@@ -1,171 +1,99 @@
 <?php 
 
-
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Pages\StoreRatingsRequest;
 use App\Models\Acceptance;
 use App\Models\AcceptanceArray;
 use App\Models\InterviewWorker;
 use App\Models\Rating;
-use App\Models\RatingArray;
 use App\Models\Rejection;
 use App\Models\RejectionArray;
-use App\Models\Worker;
 use App\Repository\RatingRepositoryInterface;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class RatingsController extends Controller 
 {
+    protected $Rating;
 
-  
-  public $Rating;
-
-  public function __construct(RatingRepositoryInterface $rating)
-  {
-    $this ->Rating = $rating;
-  }
-
-  /**
-   * Display a listing of the resource.
-   *
-   * @return Response
-   */
-  public function index()
-  {
-    $ratings = $this ->Rating ->allRatings();
-
-    return view('pages.ratings.index', compact('ratings'));
-    
-  }
-
-  /**
-   * Show the form for creating a new resource.
-   *
-   * @return Response
-   */
-  public function create()
-  {
-    
-  }
-
-  /**
-   * Store a newly created resource in storage.
-   *
-   * @return Response
-   */
-  public function store(Request $request)
-  {
-    
-  }
-
-  /**
-   * Display the specified resource.
-   *
-   * @param  int  $id
-   * @return Response
-   */
-  public function show($id)
-  {
-    
-  }
-
-  /**
-   * Show the form for editing the specified resource.
-   *
-   * @param  int  $id
-   * @return Response
-   */
-  public function edit($id)
-  {
-
-    $ratings = $this ->Rating ->RatingById($id);
-
-    $workers = InterviewWorker::where('order_id', $ratings ->order_id)->get();
-
-    // return $workers;
-    return view('pages.ratings.edit', compact('ratings', 'workers'));
-    
-  }
-
-  /**
-   * Update the specified resource in storage.
-   *
-   * @param  int  $id
-   * @return Response
-   */
-  public function update(Request $request, $id)
-  {
-
-    $ratings = Rating::findOrFail($id);
-
-
-    if(!empty($request ->worker_id))
+    public function __construct(RatingRepositoryInterface $rating)
     {
-      for ( $i = 0, $ii = count($request ->worker_id); $i < $ii; $i++ )
-      {
-        if($request ->rating_status[$i] == 2)
-        {
-            $accepts = Acceptance::where('order_id', $ratings ->order_id)->first();
-            $InterviewWorker = InterviewWorker::
-            where('order_id', $ratings->order_id)
-            ->where('worker_id', $request->worker_id[$i])
-            ->first();
+        $this->Rating = $rating;
 
-            $arrays = new AcceptanceArray();
-
-            $arrays ->acceptance_id = $accepts ->id;
-            $arrays ->order_id = $InterviewWorker ->order_id;
-            $arrays ->interview_id = $InterviewWorker ->interview_id;
-            $arrays ->worker_id = $request ->worker_id[$i];
-
-            if($arrays ->save())
-            {
-                $InterviewWorker ->delete();
-            }
-        }
-
-        elseif($request ->rating_status[$i] == 3)
-        {
-            $InterviewWorker = InterviewWorker::where('worker_id', $request ->worker_id[$i])
-            ->where('order_id', $ratings ->order_id)
-            ->first();
-
-            $rejaction = Rejection::where('order_id', $ratings ->order_id)->first();
-
-            $arrays = new RejectionArray();
-
-            $arrays ->rejection_id = $rejaction ->id;
-            $arrays ->order_id = $InterviewWorker ->order_id;
-            $arrays ->interview_id = $InterviewWorker ->interview_id;
-            $arrays ->worker_id = $request ->worker_id[$i];
-
-            if($arrays ->save())
-            {
-              $InterviewWorker ->delete();
-            }
-        }
-      }
-      toastr()->success(trans('pages/orders/message.message_create_success'));
-      return redirect()->route('orders.index');
-
+        $this->middleware('permission:Ratings', ['only' => ['index']]);
+        $this->middleware('permission:Edit Rating', ['only' => ['edit', 'update']]);
     }
 
-    return redirect()->back()->withErrors('خـطـأ فـي الـبـيـانـات');
+    public function index()
+    {
+        // get if order_state = 1
+        $ratings = $this->Rating->allRatings()->paginate(10);
 
-  }
+        return view('pages.ratings.index', compact('ratings'));
+    }
 
-  /**
-   * Remove the specified resource from storage.
-   *
-   * @param  int  $id
-   * @return Response
-   */
-  public function destroy($id)
-  {
-    
-  }
-  
+    public function edit($id)
+    {
+        $ratings = $this->Rating->RatingById($id);
+        $workers = InterviewWorker::where('order_id', $ratings->order_id)->get();
+        return view('pages.ratings.edit', compact('ratings', 'workers'));
+    }
+
+    public function update(StoreRatingsRequest $request, $id)
+    {
+        $ratings = Rating::findOrFail($id);
+
+        if (!empty($request->worker_id)) {
+            DB::beginTransaction();
+
+            try {
+                foreach ($request->worker_id as $index => $workerId) {
+                    $interviewWorker = InterviewWorker::where('order_id', $ratings->order_id)
+                        ->where('worker_id', $workerId)
+                        ->first();
+
+                    if (!$interviewWorker) {
+                        continue; // تخطي إذا لم يتم العثور على السجل
+                    }
+
+                    if ($request->rating_status[$index] == 2) {
+                        $acceptance = Acceptance::where('order_id', $ratings->order_id)->first();
+                        
+                        $acceptanceArray = new AcceptanceArray();
+                        $acceptanceArray->acceptance_id = $acceptance->id;
+                        $acceptanceArray->order_id = $interviewWorker->order_id;
+                        $acceptanceArray->interview_id = $interviewWorker->interview_id;
+                        $acceptanceArray->worker_id = $workerId;
+
+                        if ($acceptanceArray->save()) {
+                            $interviewWorker->delete();
+                        }
+                    } elseif ($request->rating_status[$index] == 3) {
+                        $rejection = Rejection::where('order_id', $ratings->order_id)->first();
+
+                        $rejectionArray = new RejectionArray();
+                        $rejectionArray->rejection_id = $rejection->id;
+                        $rejectionArray->order_id = $interviewWorker->order_id;
+                        $rejectionArray->interview_id = $interviewWorker->interview_id;
+                        $rejectionArray->worker_id = $workerId;
+
+                        if ($rejectionArray->save()) {
+                            $interviewWorker->delete();
+                        }
+                    }
+                }
+
+                DB::commit();
+                toastr()->success(trans('pages/ratings/message.message_create_success'));
+                return redirect()->route('ratings.index');
+            } catch (\Exception $e) {
+                DB::rollBack();
+                return redirect()->back()->withErrors(trans('pages/ratings/message.message_create_failed'));
+            }
+        }
+
+        return redirect()->back()->withErrors(trans('pages/ratings/message.message_create_failed'));
+    }
 }
-
 ?>

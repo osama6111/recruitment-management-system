@@ -40,14 +40,32 @@
 									<table class="table text-md-nowrap" id="example1">
 										<thead>
 											<tr>
-	
+
+												@if(auth()->user()->can('Order Refunds View Serial Number'))   
 												<th class="wd-lg-16p"> {{  trans('pages/orderrejections/labels.order_id') }}  </th>
+												@endif
+												@if(auth()->user()->can('Order Refunds View Client name'))   
 												<th class="wd-lg-16p tx-right">  {{  trans('pages/orderrejections/labels.client_id') }}  </t>
+												@endif
+												@if(auth()->user()->can('Order Refunds View Refund Date'))   
 												<th class="wd-lg-16p tx-right">  {{  trans('pages/orderrejections/labels.rejection_date') }}  </t>
+												@endif
+												@if(auth()->user()->can('Order Refunds View Refund Reason'))   
 												<th class="wd-lg-16p tx-right">  {{  trans('pages/orderrejections/labels.rejection_reason') }}  </t>
+												@endif
+												@if(auth()->user()->can('Order Refunds View IBAN Number'))   
 												<th class="wd-lg-16p tx-right">  {{  trans('pages/orderrejections/labels.iban_number') }}  </t>
+												@endif
+												@if(auth()->user()->can('Order Refunds View Bank Name'))  
 												<th class="wd-lg-16p tx-right">  {{  trans('pages/orderrejections/labels.bank_name') }}  </t>
+												@endif
+												@if(auth()->user()->can('Order Refunds View Download Refund File'))   
+												<th class="wd-lg-16p tx-right">  {{  trans('pages/orders/labels.rejection_file') }}  </t>
+												@endif
+												@if(auth()->user()->can('Order Refunds View Actions'))  
 												<th class="wd-lg-16p tx-right"> {{  trans('pages/orderrejections/default.processes') }}  </th>
+												@endif
+
 												
 											</tr>
 										</thead>
@@ -55,47 +73,67 @@
 											@forelse ($orderrejections as $orderrejection)
 											<tr>
 					
-												<td>{{ $orderrejection ->order_id }}</td>
+												@if(auth()->user()->can('Order Refunds View Serial Number'))   
+												<td>{{ $orderrejection ->order->serial_number }}</td>
+												@endif
+												@if(auth()->user()->can('Order Refunds View Client name'))   
 												<td>{{ $orderrejection ->order->client->client_name }}</td>
+												@endif
+												@if(auth()->user()->can('Order Refunds View Refund Date'))   
 												<td>{{ $orderrejection ->rejection_date }}</td>
+												@endif
+												@if(auth()->user()->can('Order Refunds View Refund Reason'))   
 												<td>{{ $orderrejection ->rejection_reason }}</td>
+												@endif
+												@if(auth()->user()->can('Order Refunds View IBAN Number'))   
 												<td>{{ $orderrejection ->iban_number }}</td>
+												@endif
+												@if(auth()->user()->can('Order Refunds View Bank Name'))  
 												<td>{{ $orderrejection ->bank_name }}</td>
-	
-	
+												@endif
+												@if(auth()->user()->can('Order Refunds View Download Refund File'))   
 												<td>
-	
-	
-																					
-												<div class="dropdown dropright">
-													<button aria-expanded="false" aria-haspopup="true" class="btn ripple btn-primary"
-													data-toggle="dropdown" type="button">  اخـتـر </button>
-													<div class="dropdown-menu" style="top: 10px !important;">
-							
-	
+													<a href="{{ route('rejection_file_download', $orderrejection->id) }}">
+														<i class="las la-eye" style="font-size: 25px;"></i>
+													</a>
+												</td>												
+												@endif
+												@if(auth()->user()->can('Order Refunds View Actions'))  
+												<td>	
+													<div class="dropdown dropright">
+														<button aria-expanded="false" aria-haspopup="true" class="btn ripple btn-primary"
+														data-toggle="dropdown" type="button">  {{  trans('pages/orderrejections/default.choice') }} </button>
+														<div class="dropdown-menu" style="top: 10px !important;">
+															@if(auth()->user()->can('Order Refunds Change Status'))
+															<a class="dropdown-item" href="{{ route('orders.show', $orderrejection->order->id) }}">
+																<i class="las la-eye"></i> {{ trans('pages/orders/default.change_status') }}
+															</a>
+															@endif
+															@if(auth()->user()->can('Order Refunds Show Order'))
+															<a class="dropdown-item" href="{{ route('show_order', $orderrejection ->order_id) }}">
+																<i class="las la-eye"></i> {{ trans('pages/orders/default.show_order') }}
+															</a>
+															@endif
+															@if(auth()->user()->can('Order Refunds Back'))
 															<form action="{{ Route('orderrejections.update', $orderrejection ->id) }}" method="post">
-	
 															@method('put')
 															@csrf
-																<button class="dropdown-item" type="submit"> <i class="las la-eye"></i>  استرجاع </button> 
+																<button class="dropdown-item" type="submit"> <i class="las la-eye"></i>  {{  trans('pages/ordercompletions/default.back') }} </button> 
 															</form>
-	
-														
-	
-	
+														@endif
+														</div>
 													</div>
-												</div>
-												
+													</td>												
+												@endif
+
 	
-	 
-													 
 	
-												</td>
+
 											</tr>
 	
 											@empty
 												<tr>
-													<td colspan="7"> لا تـوجـد بـيـانـات لـعـرضـهـا </td>
+													<td colspan="7"> {{  trans('pages/orderrejections/default.No_data_available_to_display') }}</td>
 												</tr>
 	
 	
@@ -103,6 +141,8 @@
 										@endforelse
 										</tbody>
 									</table>
+									{!! $orderrejections -> withQueryString()->links('vendor.pagination.custom') !!}
+
 								</div>
 							</div> 
 

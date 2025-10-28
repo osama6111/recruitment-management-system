@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\RatingStatus;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -16,18 +15,19 @@ class RatingStatusSeeder extends Seeder
     {
         $rating_datas = [ 
             [
-                'ar'=> 'في الانتظار'
+                'en' => 'Pending'
             ],
             [
-                'ar'=> 'تم القبول'
+                'en' => 'Accepted'
             ],
             [
-                'ar'=> 'تم الرفض  '
+                'en' => 'Refund'
             ],
             [
-                'ar'=> 'تم التعاقد '
+                'en' => 'Contracted'
             ]
-         ];
+        ];
+        
 
          
         DB::table('ratings')->delete();
@@ -36,7 +36,7 @@ class RatingStatusSeeder extends Seeder
         {
             RatingStatus::create([
             
-                'rating_status_name' => $data['ar']
+                'rating_status_name' => $data['en']
                 
             ]);
         }

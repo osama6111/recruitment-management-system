@@ -14,6 +14,7 @@ class CreateOrderDetailsTable extends Migration {
 			$table->tinyInteger('order_qty');
 			$table->string('nationalities');
 			$table->string('postions');
+			$table->string('hours_duty');
 			$table->decimal('salary')->default('0.00');
 			$table->decimal('order_salary_total')->default('0.00');
 			$table->decimal('order_price_total')->default('0.00');

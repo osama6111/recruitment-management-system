@@ -16,15 +16,23 @@ return [
     'warnig_orderrejections' => ' هل انت متأكد من عملية الحذف ؟  ',
     'interview' => ' طـلب مقـابـلة   ',
 
-    // table seting
-    'submit' => ' حفظ البيانات  ',
-    'processes' => ' العمليات  ',
-    'edit' => ' تعديل  ',
-    'update' => ' تحديث  ',
-    'add' => ' اضافة  ',
-    'show' => ' اسـتـعـراض  ',
+   // table seting
+   'submit' => ' حفظ البيانات  ',
+   'processes' => ' العمليات  ',
+   'edit' => ' تعديل  ',
+   'update' => ' تحديث  ',
+   'add' => ' اضافة  ',
+   'show' => ' اسـتـعـراض  ',
 
-    'delete_selected_rows' => 'حذف الـطـلـب المختارة',
+   'choice' => ' اختر   ',
+   'cancel' => ' الغاء   ',
+   'save' => ' حفظ   ',
+   'back' => ' استرجاع   ',
+
+
+   'No_data_available_to_display' => ' لا تـوجـد بـيـانـات لـعـرضـهـا ',
+
+   'delete_selected_rows' => 'حذف الـطـلـب المختارة', 
 
 
     'delete' => ' حذف  ',

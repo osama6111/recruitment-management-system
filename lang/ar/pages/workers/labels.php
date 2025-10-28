@@ -4,8 +4,9 @@ return [
 
 
     // worker table 
-    'worker_name' => ' اسـم الـعـامـل    ',
-    'residence_num' => '   رقـم الاقـامـة   ',
+    'worker_id' => '  رقم العامل    ',
+    'worker_name' => '  الـعـامـل    ',
+    'residence_num' => '    الاقـامـة   ',
     'residence_date' => '  تـاريـخ الإقـامـة    ',
     'residence_status_id' => '  حـالـة الإقـامـة     ',
 
@@ -15,7 +16,7 @@ return [
     'gender_id' => '   الـنـوع   ',
     'phone_number' => '  رقـم الـهـاتـف    ',
     'nationality' => '  الـجـنـسـيـة     ',
-    'postion' => '  الـمـكان       ',
+    'postion' => '  المهنة       ',
     'number_of_transfer' => '  رقـم التـحـويـل    ',
     'location' => ' الـمـوقـع     ',
     'current_salary' => '   الراتب الحالي   ',
@@ -28,6 +29,10 @@ return [
     'cv_file' => '  الـسـيـرة الـذاتـيـة    ',
     'profile_image' => '  الـصـورة الـشـخـصـيـة     ',
     'user_id' => '   اسـم الـمـوظـف   ',
+    'worker_status' => '   حالة العامل     ',
+    'worker_status_1' => '   متاح      ',
+    'worker_status_2' => '   يعمل      ',
+
 
     // workers payment table
 

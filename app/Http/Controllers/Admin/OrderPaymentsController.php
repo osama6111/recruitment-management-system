@@ -3,103 +3,102 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\pages\StoreOrderPaymentRequest;
+use App\Http\Requests\Pages\StoreOrderPaymentRequest;
 use App\Models\Order;
 use App\Models\OrderPayment;
 use Exception;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class OrderPaymentsController extends Controller
 {
+
+    public function __construct()
+    {
+      $this->middleware('permission:Show Order Payment', ['only' => ['show_payment']]);
+      $this->middleware('permission:Add Order Payment', ['only' => ['add_payment', 'payment']]);
+      $this->middleware('permission:Orders Payment View Download Receipt', ['only' => ['downloadPaymentReceipt']]);
+      $this->middleware('permission:Delete Order Payment', ['only' => ['payment_delete']]);
+
+    }
     public function show_payment($order_id)
     {
         $orders = Order::findOrFail($order_id);
-
-        $payments = OrderPayment::where('order_id', '=', $orders ->id)->get();
-
-        
+        $payments = OrderPayment::where('order_id', $orders->id)->get();
         return view('pages.orderpayment.show_payment', compact('orders', 'payments'));
-
     }
 
     public function add_payment($order_id)
     {
-        
         $orders = Order::findOrFail($order_id);
-
-        
         return view('pages.orderpayment.add_payment', compact('orders'));
-
     }
+
     public function payment(StoreOrderPaymentRequest $request, $order_id)
     {
-        $orders = Order::findOrFail($order_id);
+        $order = Order::findOrFail($order_id);
+        $order->payment_total += $request->price;
+        $payment = new OrderPayment();
 
-        $orders ->payment_total = $orders ->payment_total + $request ->price;
+        try {
+            if ($order->save()) {
+                $payment->order_id = $order->id;
+                $payment->client_id = $order->client_id;
+                $payment->price = $request->price;
+                $payment->pay_type = $request->pay_type;
+                $payment->pay_date = now()->toDateString();
 
-        $Paments = new OrderPayment();
+                if ($request->hasFile('payment_receipt_file')) {
+                    $payment->payment_receipt_file = $request->file('payment_receipt_file')->store('order_payment', 'public');
+                }
 
-        try{
-
-            if($orders ->save())
-            {
-                $Paments ->order_id = $orders ->id;
-                $Paments ->client_id = $orders ->client_id;
-                $Paments ->price = $request ->price;
-                $Paments ->pay_type = $request ->pay_type;
-                $Paments ->pay_date = date('Y-m-d');
-
-      
-                if($Paments ->save())
-                {
-                  toastr()->success(' تـم حـفـظ الـدفـع ');
-                  return redirect()->route('show_payment', $order_id);
+                if ($payment->save()) {
+                    toastr()->success(trans('pages/orderpayment/message.message_create_success'));
+                    return redirect()->route('show_payment', $order_id);
                 }
             }
-            else
-            {
-              toastr()->error('خـطـا في عـمـلـيـة الـدفـع');
-              return redirect()->back();
-            }
-      
-          } catch(Exception $e)
-          { 
-            return redirect()->back()->withErrors(['error', $e->getMessage()]);
-          }
-        
+            toastr()->error(trans('pages/orderpayment/message.message_create_failed'));
+            return redirect()->back();
+        } catch (Exception $e) {
+            return redirect()->back()->withErrors(['error' => $e->getMessage()]);
+        }
+    }
+
+    public function downloadPaymentReceipt($id)
+    {
+        $payment = OrderPayment::findOrFail($id);
+        $filePath = $payment->payment_receipt_file;
+
+        if (!Storage::disk('public')->exists($filePath)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'الملف غير موجود!'
+            ], 404);
+        }
+
+        return response()->download(storage_path("app/public/{$filePath}"));
     }
 
     public function payment_delete($id)
     {
-        $payments = OrderPayment::findOrFail($id);
-        
-        $orders = Order::where('id', '=', $payments ->order_id)->get()[0];
-        
-        try{
+        $payment = OrderPayment::findOrFail($id);
+        $order = Order::findOrFail($payment->order_id);
 
-          if(false !== $orders)
-          {
-              $orders ->payment_total = $orders ->payment_total - $payments ->price;
-    
-              if($orders ->save())
-              {
-                $payments ->delete();
-                toastr()->success(' تـم حـذف الـدفـع ');
-                return redirect()->route('show_payment', $orders ->id);
-              }
-          }
-          else
-          {
-            toastr()->error('خـطـا في عـمـلـيـة حـذف الـدفـع');
+        try {
+            // حذف ملف الإيصال إن وجد
+            if ($payment->payment_receipt_file && Storage::disk('public')->exists($payment->payment_receipt_file)) {
+                Storage::disk('public')->delete($payment->payment_receipt_file);
+            }
+
+            $order->payment_total -= $payment->price;
+            if ($order->save()) {
+                $payment->delete();
+                toastr()->success(trans('pages/orderpayment/message.message_delete_success'));
+                return redirect()->route('show_payment', $order->id);
+            }
+            toastr()->error(trans('pages/orderpayment/message.message_delete_failed'));
             return redirect()->back();
-          }
-    
-        } catch(Exception $e)
-        { 
-          return redirect()->back()->withErrors(['error', $e->getMessage()]);
+        } catch (Exception $e) {
+            return redirect()->back()->withErrors(['error' => $e->getMessage()]);
         }
-
-        
-
     }
 }

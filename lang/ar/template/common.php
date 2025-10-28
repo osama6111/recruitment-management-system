@@ -6,19 +6,47 @@ return [
 
     'header' => 'بريزي لادارة المدارسة',
     'dashboard' => 'الرئيسية',
-    'grade' => 'المراحل الدراسية',
-    'grade_list' => ' قائمة المراحل الدراسية ',
-    'class_rooms' => 'الفصول',
-    'class_rooms_list' => 'قائمة الفصول الدراسية',
-    'sections' => 'الاقسام',
-    'students' => 'الطلاب',
-    'teachers' => 'المعلمين',
-    'guardians' => 'اولياء الامور',
-    'accounts' => 'الحسابات',
-    'attendance_and_absence' => 'الحضور والغياب',
-    'exams' => 'الامتحانات',
-    'library' => 'المكتبة',
-    'online_classes' => 'حصص اون لاين',
+    'clients' => 'العملاء',
+    'workers' => 'العمال',
+
+    'orders_list' => 'قائمة الطلبات',
+    'orders' => 'الطلبات الجارية',
+    'add_orders' => 'اضافة طلب ',
+    'ordercompletions' => 'الطلبات المكتملة',
+    'ordercomments' => 'الطلبات المعلقة',
+    'orderrejections' => 'الطلبات المرفوضة',
+    'interviews' => 'المقابلات',
+
+    'ratings_list' => 'قائمة التقييمات',
+    'ratings' => 'التقييمات',
+    'acceptances' => 'المقبوليين',
+    'rejections' => 'المرفوضيين',
+    'employmentcontracts' => 'التعاقدات',
+
+    'report_list' => 'قائمة التقارير',
+    'contracts' => 'العقود',
+    'orderreport' => 'الطلبات',
+    'orderdetailsreport' => 'تفاصيل الطلبات',
+    'orderpaymentsreport' => 'المدفوعات',
+    'interviewreport' => 'المقابلات',
+    'interviewredetailsport' => 'تفاصيل المقابلات',
+    'workerrport' => 'العمال',
+    'acceptancereport' => 'المقبوليين',
+    'rejectionreport' => 'المرفوضيين',
+    'contractreport' => 'التعاقدات',
+
+
+    'users_list' => 'قائمة المستخدميين',
+    'users' => 'المستخدميين',
+    'roles' => 'مجموعات المستخدميين',
+
+
+
+
+
+
+
+
 
 
 

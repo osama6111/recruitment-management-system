@@ -38,64 +38,102 @@
 
 							<div class="row">
 								<div class="table-responsive">
+
 									<table class="table text-md-nowrap" id="example1">
 										<thead>
 											<tr>
-												<th class="wd-lg-16p"> {{  trans('pages/ordercomments/labels.order_id') }}  </th>
-												<th class="wd-lg-16p tx-right">  {{  trans('pages/ordercomments/labels.client_id') }}  </t>
-												<th class="wd-lg-16p tx-right">  {{  trans('pages/ordercomments/labels.comment') }}  </t>
-	
-												<th class="wd-lg-16p tx-right"> {{  trans('pages/ordercomments/default.processes') }}  </th>
+												@if(auth()->user()->can('Order Pendings View Serial Number'))   
+												<th class="wd-lg-14p"> {{  trans('pages/ordercomments/labels.order_id') }}  </th>
+												@endif
+												@if(auth()->user()->can('Order Pendings View Client Name'))  
+												<th class="wd-lg-14p">  {{  trans('pages/ordercomments/labels.client_id') }}  </t>
+												@endif
+												@if(auth()->user()->can('Order Pendings View Company'))   
+												<th class="wd-lg-14p">{{ trans('pages/clients/labels.company') }}</th>
+												@endif
+												@if(auth()->user()->can('Order Pendings View Order Location'))   
+												<th class="wd-lg-14p">{{ trans('pages/orders/labels.client_nationality') }}</th>
+												@endif
+												@if(auth()->user()->can('Order Pendings View Reason'))   
+												<th class="wd-lg-14p">  {{  trans('pages/ordercomments/labels.comment') }}  </t>
+												@endif
+												@if(auth()->user()->can('Order Pendings View Pending Date'))   
+												<th class="wd-lg-14p">  {{  trans('pages/ordercomments/labels.comment_date') }}  </t>
+												@endif
+												@if(auth()->user()->can('Order Pendings View Actions'))  
+												<th class="wd-lg-14p"> {{  trans('pages/ordercomments/default.processes') }}  </th>
+												@endif
 											</tr>
 										</thead>
 										<tbody>
 											@forelse ($ordercomments as $ordercomment)
 											<tr>
-												<td>{{ $ordercomment ->order_id }}</td>
+
+
+												@if(auth()->user()->can('Order Pendings View Serial Number'))   
+												<td>{{ $ordercomment ->order->serial_number }}</td>
+												@endif
+												@if(auth()->user()->can('Order Pendings View Client Name'))  
 												<td>{{ $ordercomment ->order->client->client_name }}</td>
+												@endif
+												@if(auth()->user()->can('Order Pendings View Company'))   
+												<td>{{ $ordercomment->order->client->company }}</td>
+												@endif
+												@if(auth()->user()->can('Order Pendings View Order Location'))   
+												<td>{{ $ordercomment->order->client_nationality }}</td>
+												@endif
+												@if(auth()->user()->can('Order Pendings View Reason'))   
 												<td>{{ $ordercomment ->comment }}</td>
-												<td>
-	
-	
-																					
-												<div class="dropdown dropright">
-													<button aria-expanded="false" aria-haspopup="true" class="btn ripple btn-primary"
-													data-toggle="dropdown" type="button">  اخـتـر </button>
-													<div class="dropdown-menu" style="top: 10px !important;">
-							
-	
-															<a class="dropdown-item" href="{{ URL::Route('add_payment', $ordercomment ->order_id) }}"> <i class="las la-eye"></i> سـداد </a>
-	
-															<form action="{{ Route('ordercomments.update', $ordercomment ->id) }}" method="post">
-	
-															@method('put')
-															@csrf
-																<button class="dropdown-item" type="submit"> <i class="las la-eye"></i>  استرجاع </button> 
-															</form>
-	
-														
-	
-	
+												@endif
+												@if(auth()->user()->can('Order Pendings View Pending Date'))   
+												<td>{{ $ordercomment ->created_at }}</td>
+												@endif
+												@if(auth()->user()->can('Order Pendings View Actions'))  
+												<td>																				
+													<div class="dropdown dropright">
+														<button aria-expanded="false" aria-haspopup="true" class="btn ripple btn-primary"
+														data-toggle="dropdown" type="button">  {{  trans('pages/ordercomments/default.choice') }} </button>
+														<div class="dropdown-menu" style="top: 10px !important;">
+															
+																@if(auth()->user()->can('Orders View Status'))
+																<a class="dropdown-item" href="{{ route('orders.show', $ordercomment->order->id) }}">
+																	<i class="las la-eye"></i> {{ trans('pages/orders/default.change_status') }}
+																</a>
+																@endif
+																@if(auth()->user()->can('Order Pendings New Payment'))
+																<a class="dropdown-item" href="{{ URL::Route('show_payment', $ordercomment ->order_id) }}"> <i class="las la-eye"></i> {{ trans('pages/orderpayment/default.add_payment') }} </a>
+																@endif
+
+																@if(auth()->user()->can('Order Pendings Back'))
+
+																<form action="{{ route('ordercomments.update', $ordercomment->id) }}" method="POST">
+																	@csrf
+																	@method('PUT')
+
+																	<button class="dropdown-item" type="submit"><i class="fas fa-edit"></i> Back</button>
+																	
+																<form>																
+																@endif
+
+
+														</div>
 													</div>
-												</div>
+												</td>												
+												@endif
 												
-	
-	 
-													 
-	
-												</td>
+
 											</tr>
-	
 											@empty
 												<tr>
-													<td colspan="7"> لا تـوجـد بـيـانـات لـعـرضـهـا </td>
+													<td colspan="7"> {{  trans('pages/ordercomments/default.No_data_available_to_display') }}</td>
 												</tr>
-	
-	
-				
 										@endforelse
 										</tbody>
+										{!! $ordercomments -> withQueryString()->links('vendor.pagination.custom') !!}
+
 									</table>
+
+				
 								</div>
 							</div> 
 

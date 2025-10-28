@@ -20,6 +20,13 @@ return [
     'interview_id' => '  رقـم الـمـقـابـلـة     ',
     'worker_id' => '  رقـم الـعـامـل     ',
     'rating_status' => '  حالـة التـقـيـيـم     '  ,
+    'rating_status_1' => '   انتظار الرد     '  ,
+    'rating_status_2' => '   قبول     '  ,
+    'rating_status_3' => '   رفض      '  ,
+    'end_contract' => '   انهاء التعاقد      '  ,
+
+
+
 
 
 

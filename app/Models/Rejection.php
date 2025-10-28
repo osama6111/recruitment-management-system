@@ -17,4 +17,9 @@ class Rejection extends Model
         return $this ->belongsTo(Order::class, 'order_id', 'id');
     }
 
+    public function rejectionArrays()
+    {
+        return $this->hasMany(RejectionArray::class, 'order_id');
+    }
+
 }

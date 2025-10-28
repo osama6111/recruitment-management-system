@@ -15,6 +15,7 @@ class CreateOrderRejectionsTable extends Migration {
 			$table->string('rejection_reason');
 			$table->string('iban_number');
 			$table->string('bank_name');
+			$table->string('rejection_file');
 			$table->timestamps();
 		});
 	}

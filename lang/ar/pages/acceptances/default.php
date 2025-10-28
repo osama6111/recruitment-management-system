@@ -24,7 +24,18 @@ return [
     'add' => ' اضافة  ',
     'show' => ' اسـتـعـراض  ',
 
-    'delete_selected_rows' => 'حذف الـتـقـيـيـم المختارة',
+    'choice' => ' اختر   ',
+    'back' => '   ارجاع ',
+
+    'rating' => ' تقييم   ',
+
+    'cancel' => ' الغاء   ',
+    'save' => ' حفظ   ',
+
+
+
+    'delete_selected_rows' => 'حذف الـطـلـب المختارة',
+    'No_data_available_to_display' => ' لا تـوجـد بـيـانـات لـعـرضـهـا ',
 
 
     'delete' => ' حذف  ',

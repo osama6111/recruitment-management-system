@@ -4,14 +4,13 @@ namespace App\Http\Controllers\Admin;
 
 use App\Helpers\SerialNumberGenerator;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\pages\StoreOrdersRequest;
+use App\Http\Requests\Pages\StoreorderCommentRequest;
+use App\Http\Requests\Pages\StoreorderCompleteRequest;
+use App\Http\Requests\Pages\StoreorderRejectionsRequest;
+use App\Http\Requests\Pages\StoreOrdersRequest;
 use App\Models\Acceptance;
-use App\Models\AcceptanceArray;
-use App\Models\City;
 use App\Models\Client;
-use App\Models\Interview;
 use App\Models\InterviewWorker;
-use App\Models\Nationality;
 use App\Models\Order;
 use App\Models\OrderComment;
 use App\Models\OrderCompletion;
@@ -19,19 +18,28 @@ use App\Models\OrderDetail;
 use App\Models\OrderPayment;
 use App\Models\OrderRejection;
 use App\Models\OrderStatus;
-use App\Models\Postion;
 use App\Models\Rating;
 use App\Models\Rejection;
-use App\Models\Worker;
 use Exception;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Request;
 use Illuminate\Support\Facades\Storage;
 
 
 class OrdersController extends Controller 
 {
 
+
+  public function __construct()
+  {
+
+      $this->middleware('permission:Orders', ['only' => ['index']]);
+      $this->middleware('permission:Create Order', ['only' => ['create', 'store']]);
+      $this->middleware('permission:Edit Order', ['only' => ['edit', 'update']]);
+      $this->middleware('permission:Show Order', ['only' => ['show']]);
+      $this->middleware('permission:Delete Order', ['only' => ['destroy']]);
+
+  }
   
   /**
    * Display a listing of the resource.
@@ -41,12 +49,16 @@ class OrdersController extends Controller
   public function index()
   {
 
-    $orders = Order::pending()->paginate(10);
-
-    // $city = City::all();
-
-    return view('pages.orders.index', compact('orders'));
+    // $orders = Order::with(['detail', 'client', 'sataus'])->working()->paginate(10);
+    $orders = Order::working()
     
+      ->with([
+      'detail:order_id,order_id,order_qty,nationalities,order_salary_total,postions',
+      'client:id,client_name,company',
+      'sataus:id,status_name' // ✅ جلب الحالة بشكل صحيح
+      ])->paginate(10);
+  
+    return view('pages.orders.index', compact('orders'));
   }
 
   /**
@@ -56,78 +68,16 @@ class OrdersController extends Controller
    */
   public function create()
   {
-    // $orders = Order::all();
-    $citys = City::all();
     $clients = Client::all();
-    $nationalitys = Nationality::all();
-    $postions = Postion::all();
-
-    return view('pages.orders.create', compact( 'citys', 'clients', 'nationalitys', 'postions'));
-    
+    return view('pages.orders.create', compact( 'clients'));
   }
 
   public function contract($order_id)
   {
-
     $workers = InterviewWorker::where('order_id', $order_id)->where('accepts_status', '=', 1)->get();
-
     return view('pages.orders.contract', compact( 'workers', 'order_id'));
-    
   }
 
-  public function contract_add(Request $request, $order_id)
-  {
-
-    $order = Order::findOrFail($order_id);
-
-    if($request ->worker_id != null)
-    {
-      try{
-
-        for ( $i = 0, $ii = count($request ->worker_id); $i < $ii; $i++ )
-        {    
-          
-            if($request ->worker_id[$i] && $request ->contract_price[$i] && $request ->contract_expire[$i])
-            {
-
-                $Employemts = InterviewWorker::whereIn('worker_id', $request ->worker_id)->where('accepts_status', '=', 1)->get();
-
-                foreach($Employemts as $Employemt)
-                {
-
-                  $Employemt ->contract_price     = $request ->contract_price[$i];
-                  $Employemt ->contract_expire    = $request ->contract_expire[$i];
-                  $Employemt ->contract_created   = date('Y-m-d');
-                  $Employemt ->emplpyement_status = 1;
-
-                  if($Employemt ->save())
-                  {
-                    $worker = Worker::findOrFail($request->worker_id[$i]);
-
-                    $worker ->worker_status = 3;
-        
-                    $worker ->save();
-
-                  }
-
-                }
-            }
-
-        toastr()->success( 'تم حفظ التعاقد بنجاح' );
-        return redirect()->route('orders.index');
-      }
-
-    } catch(Exception $e)
-    { 
-      return redirect()->back()->withErrors(['error', $e->getMessage()]);
-    }
-
-    }
-
-    toastr()->success( 'تم حفظ التعاقد بنجاح' );
-    return redirect()->route('orders.index');
-    
-  }
 
   /**
    * Store a newly created resource in storage.
@@ -136,16 +86,13 @@ class OrdersController extends Controller
    */
   public function store(StoreOrdersRequest $request)
   {
-
     $worker_counter = Order::getTotalOrderWorkers($request ->order_qty);
-    // return $request;
     $sum_price = Order::getSumTotalPrice($request ->order_price_total);
 
-
     $Orders = new Order();
- 
-    
+
     $Orders ->client_id = $request ->client_id;
+    $Orders ->client_nationality = $request ->client_nationality;
     $Orders->serial_number = SerialNumberGenerator::generateOrderSerial();
     $Orders ->order_status_id = 1;
     $Orders ->interview_counter = 0;
@@ -155,19 +102,14 @@ class OrdersController extends Controller
 
     $Orders ->order_date = date('Y-m-d');
 
-    $file = $request->hasFile('order_transfer_file');
-    if($file)
-    {
-        $FileUpload = $request ->file('order_transfer_file');
-        $path = $FileUpload ->store('uploads/orders/', [ 'disk' => 'public', ]);
-        if($path)
-        {
-            $Orders ->order_transfer_file = $path;
-        }
-    }
-
-    // return $request;
-
+    if ($request->hasFile('order_transfer_file')) {
+      $file = $request->file('order_transfer_file');
+      $path = $file->store('uploads/orders', 'public');
+  
+      if ($path) {
+          $Orders->order_transfer_file = $path;
+      }
+  }
     try{
 
       if($Orders ->save())
@@ -180,6 +122,7 @@ class OrdersController extends Controller
             'order_qty'          => $request ->order_qty[$i],
             'nationalities'            =>  $request->nationalities[$i], 
             'postions'            =>  $request->postions[$i], 
+            'hours_duty'            =>  $request->hours_duty[$i], 
             'salary'             => $request->salary[0],
             'order_salary_total' => $request->order_qty[0] * $request->salary[0],
             'order_price_total'  => $request->order_price_total[0],
@@ -252,15 +195,11 @@ class OrdersController extends Controller
         // $isPaidInFull = true; // True إذا كان الدفع مكتمل، False إذا لم يكتمل
 
 
-        
-        $citys = City::all();
         $clients = Client::all();
-        $nationalitys = Nationality::all();
-        $postions = Postion::all();
         $orderStatus = OrderStatus::all();
         $payments = OrderPayment::where('order_id', '=', $orders ->id)->paginate(10);
   
-        return view('pages.orders.show', compact( 'orders','citys', 'clients', 'nationalitys', 'postions', 'orderStatus', 'payments', 'isPaidInFull'));
+        return view('pages.orders.show', compact( 'orders', 'clients', 'orderStatus', 'payments', 'isPaidInFull'));
         
     
   }
@@ -273,17 +212,20 @@ class OrdersController extends Controller
    */
   public function edit($id)
   {
-
         $orders = Order::findOrFail($id);
-        $citys = City::all();
         $clients = Client::all();
-        $nationalitys = Nationality::all();
-        $postions = Postion::all();
         $detils = OrderDetail::select('*')->where('order_id', '=', $orders ->id)->get();
-        
-        return view('pages.orders.edit', compact( 'citys', 'clients', 'nationalitys', 'postions', 'orders', 'detils'));
-        
+
+        return view('pages.orders.edit', compact(  'clients', 'orders', 'detils'));
     
+  }
+
+  public function show_order($id)
+  {
+    $orders = Order::findOrFail($id);
+    $clients = Client::all();
+    $detils = OrderDetail::select('*')->where('order_id', '=', $orders ->id)->get();
+    return view('pages.orders.show_order', compact(  'clients', 'orders', 'detils'));
   }
 
   /**
@@ -294,65 +236,63 @@ class OrdersController extends Controller
    */
   public function update($id, StoreOrdersRequest $request)
   {
-
       try {
-          DB::beginTransaction(); // ✅ بدء المعاملة لتجنب الأخطاء الجزئية
+          DB::beginTransaction(); // ✅ بدء معاملة قاعدة البيانات
   
-          // ✅ تحديث بيانات الطلب
+          // ✅ العثور على الطلب المطلوب تحديثه
           $order = Order::findOrFail($id);
           $order->client_id = $request->client_id;
+          $order->client_nationality = $request ->client_nationality;
           $order->order_status_id = 1;
           $order->interview_counter = 0;
           $order->worker_counter = Order::getTotalOrderWorkers($request->order_qty);
           $order->sharing_status = 0;
           $order->order_date = now()->format('Y-m-d');
   
-          // ✅ رفع الملف إن وجد
+          // ✅ رفع الملف الجديد وحذف القديم إن وجد
           if ($request->hasFile('order_transfer_file')) {
-              if ($order->order_transfer_file) {
+              if (!empty($order->order_transfer_file) && Storage::disk('public')->exists($order->order_transfer_file)) {
                   Storage::disk('public')->delete($order->order_transfer_file);
               }
               $order->order_transfer_file = $request->file('order_transfer_file')->store('uploads/orders', 'public');
           }
-
+  
+          // ✅ تعيين رقم تسلسلي إذا لم يكن موجودًا
           if (!$order->serial_number) {
-            $order->serial_number = SerialNumberGenerator::generateOrderSerial();
+              $order->serial_number = SerialNumberGenerator::generateOrderSerial();
           }
   
-          if ($order->save()) {
-              // ✅ حذف التفاصيل القديمة مباشرة بدون `foreach`
-              OrderDetail::where('order_id', $order->id)->delete();
-  
-              // ✅ إضافة تفاصيل الطلب الجديدة
-              foreach ($request->order_qty as $index => $qty) {
-
-
-
-                  OrderDetail::create([
-                      'order_id' => $order->id,
-                      'order_qty' => $qty,
-                      'nationality' => $request->nationality[$index],
-                      'postion' => $request->postion[$index],
-                      'salary' => $request->salary[$index],
-                      'order_price_total' => $request->order_price_total[$index],
-                      'order_salary_total' => $request->order_qty[$index] * $request->salary[$index],
-
-                  ]);
-              }
-  
-              DB::commit(); // ✅ حفظ جميع العمليات إذا لم تحدث أخطاء
-              toastr()->success(trans('pages/orders/message.message_edit_success'));
-          } else {
+          if (!$order->save()) {
               throw new Exception(trans('pages/orders/message.message_edit_failed'));
           }
   
+          // ✅ حذف جميع تفاصيل الطلب القديمة
+          OrderDetail::where('order_id', $order->id)->delete();
+            // ✅ إضافة تفاصيل الطلب الجديدة
+          foreach ($request->order_qty as $index => $qty) {
+              OrderDetail::create([
+                  'order_id' => $order->id,
+                  'order_qty' => $request ->order_qty[$index],
+                  'hours_duty'    =>  $request->hours_duty[$index], 
+                  'nationalities' => $request->nationalities[$index], // ✅ تصحيح المفتاح
+                  'postions' => $request->postions[$index], // ✅ تصحيح المفتاح
+                  'salary' => $request->salary[$index],
+                  'order_price_total' => $request->order_price_total[$index],
+                  'order_salary_total' => $qty * $request->salary[$index], // ✅ استخدام `$qty` مباشرة
+              ]);
+          }
+  
+          DB::commit(); // ✅ حفظ جميع العمليات
+          toastr()->success(trans('pages/orders/message.message_edit_success'));
+  
       } catch (Exception $e) {
-          DB::rollBack(); // ❌ إلغاء جميع التغييرات عند حدوث خطأ
+          DB::rollBack(); // ❌ إلغاء جميع العمليات عند حدوث خطأ
           return redirect()->back()->withErrors(['error' => $e->getMessage()]);
       }
   
-      return redirect()->route('orders.index');
+      return redirect()->route('orders.index'); // ✅ إعادة التوجيه بعد النجاح
   }
+  
   
 
   /**
@@ -404,7 +344,7 @@ class OrdersController extends Controller
   }
 
 
-  public function ordercomment(Request $request, $order_id)
+  public function ordercomment(StoreorderCommentRequest $request, $order_id)
   {
 
      $order = Order::findOrFail($order_id);
@@ -421,13 +361,13 @@ class OrdersController extends Controller
           $order ->order_status_id = 2;
           $order ->save();
 
-          toastr()->success('تم تعليق الطلب بنجاح');
+          toastr()->success(trans('pages/orders/message.message_comment_success'));
           return redirect()->route('orders.index');
           
       }
       else
       {
-        toastr()->error('خطا في تعليق الطلب');
+        toastr()->error(trans('pages/orders/message.message_comment_failed'));
         return redirect()->route('orders.index');
       }
 
@@ -438,7 +378,7 @@ class OrdersController extends Controller
 
   }
 
-  public function ordercompletion(Request $request, $order_id)
+  public function ordercompletion(StoreorderCompleteRequest $request, $order_id)
   {
 
      $order = Order::findOrFail($order_id);
@@ -458,13 +398,13 @@ class OrdersController extends Controller
           $order ->order_status_id = 3;
           $order ->save();
 
-          toastr()->success('تم اكتمال الطلب بنجاح');
+          toastr()->success(trans('pages/orders/message.message_completion_success'));
           return redirect()->route('orders.index');
           
       }
       else
       {
-        toastr()->error('خطا في اكتمال الطلب');
+        toastr()->error(trans('pages/orders/message.message_completion_failed'));
         return redirect()->route('orders.index');
       }
 
@@ -475,10 +415,27 @@ class OrdersController extends Controller
 
   }
 
-  public function orderrejection(Request $request, $order_id)
+  public function orderrejection(StoreorderRejectionsRequest $request, $order_id)
   {
     
      $order = Order::findOrFail($order_id);
+
+     $old_reject = OrderRejection::where('order_id', '=', $order)->get();
+     if($old_reject)
+     {
+      foreach($old_reject as $old)
+      {
+        if($old ->delete())
+        {
+          $old_file = $old ->rejection_file;
+          if($old_file)
+          {
+            Storage::disk('public')->delete($old_file);
+          }
+          
+        }
+      }
+     }
 
 
      $rejectons = new OrderRejection();
@@ -488,6 +445,14 @@ class OrdersController extends Controller
      $rejectons ->rejection_reason = $request ->rejection_reason;
      $rejectons ->iban_number = $request ->iban_number;
      $rejectons ->bank_name = $request ->bank_name;
+     if ($request->hasFile('rejection_file')) {
+      $file = $request->file('rejection_file');
+      $path = $file->store('uploads/orders', 'public');
+  
+      if ($path) {
+          $rejectons->rejection_file = $path;
+      }
+  }
 
      try{
 
@@ -496,13 +461,13 @@ class OrdersController extends Controller
           $order ->order_status_id = 4;
           $order ->save();
 
-          toastr()->success('تم رفض الطلب بنجاح');
+          toastr()->success( trans('pages/orders/message.message_rejection_success') );
           return redirect()->route('orders.index');
           
       }
       else
       {
-        toastr()->error('خطا في رفض الطلب');
+        toastr()->error(trans('pages/orders/message.message_rejection_failed'));
         return redirect()->route('orders.index');
       }
 
@@ -518,6 +483,29 @@ class OrdersController extends Controller
 
      return Order::getAvaliableWorkersAjax($order_id, true);
   }
+
+
+  public function order_transfer_file_download($id, Request $request)
+  {
+      $Order = Order::findOrFail( $id);
+
+      $filePath = $Order->order_transfer_file;
+  
+      if (!$filePath || !Storage::disk('public')->exists($filePath)) {
+          if ($request->expectsJson()) {
+              return response()->json([
+                  'success' => false,
+                  'message' => 'No profile image found for this worker.'
+              ], 404);
+          }
+  
+          return redirect()->back()->with('error', 'No profile image found for this worker.');
+      }
+  
+      return response()->download(storage_path("app/public/{$filePath}"));
+  }
+
+
   
 }
 

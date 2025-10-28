@@ -28,15 +28,20 @@
 
         <div class="d-none flex-sm-fill d-sm-flex align-items-sm-center justify-content-sm-between">
             <div>
+                {{-- 'previous' => '&laquo; الـسـابـق',
+                'next' => 'الـتـالـي &raquo;',
+                "Showing" => "إظهار",
+                "results"=> "نتائج",
+                'to' => 'الـي',
+                'of' => 'مـن' --}}
                 <p class="small text-muted">
-                    {!! __('عـرض') !!}
-                    <span class="fw-semibold">{{ $paginator->firstItem() }}</span>
-                    {!! __('الـي') !!}
-                    <span class="fw-semibold">{{ $paginator->lastItem() }}</span>
-                    {!! __('مـن') !!}
-                    <span class="fw-semibold">{{ $paginator->total() }}</span>
-                    {!! __('الـنـتـائج') !!}
+                    {!! __('pagination.showing', [
+                        'from' => $paginator->firstItem(),
+                        'to' => $paginator->lastItem(),
+                        'total' => $paginator->total()
+                    ]) !!}
                 </p>
+                
             </div>
 
             <div>

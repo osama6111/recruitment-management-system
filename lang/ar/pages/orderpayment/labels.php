@@ -21,6 +21,8 @@ return [
     'comper_payed' => ' الـمـدفـوع  ',
     'amount' => ' المـبـلغ الكـلي  ',
     'price_total' => ' المـبـلغ الكـلي  ',
+    'payment_receipt_file' => ' ايصال الدفع   ',
+    'show_receipt' => ' عرض الايصال    ',
 
 
 

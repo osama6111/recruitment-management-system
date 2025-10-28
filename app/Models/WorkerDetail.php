@@ -15,7 +15,7 @@ class WorkerDetail extends Model
                                 'gender_id', 
                                 'phone_number', 
                                 'nationality', 
-                                'postion', 
+                                'postion_id', 
                                 'number_of_transfer', 
                                 'location', 
                                 'current_salary', 
@@ -42,7 +42,6 @@ class WorkerDetail extends Model
     {
         return $this->belongsTo(Postion::class, 'postion_id', 'id');
     }
-
     public function ads_gate()
     {
         return $this->belongsTo(AdsGate::class, 'ads_gate_id', 'id');

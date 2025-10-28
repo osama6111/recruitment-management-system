@@ -14,8 +14,8 @@ class CreateContractsTable extends Migration {
 			$table->foreignId('order_id')->constrained('orders')->onDelete('cascade');
 			$table->foreignId('interview_id')->constrained('interviews')->onDelete('cascade');
 			$table->foreignId('worker_id')->constrained('workers')->onDelete('cascade');
-			$table->string('contract_date');
-			$table->string('contract_end');
+			$table->date('contract_date');
+			$table->date('contract_end');
 			$table->decimal('contract_salary')->default('0.00');
 			$table->integer('c_year');
 			$table->integer('c_month');

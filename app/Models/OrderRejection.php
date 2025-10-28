@@ -8,7 +8,7 @@ class OrderRejection extends Model
 {
 
     protected $table = 'order_rejections';
-    protected $fillable = ['order_id', 'rejection_date', 'rejection_reason', 'iban_number', 'bank_name'];
+    protected $fillable = ['order_id', 'rejection_date', 'rejection_reason', 'iban_number', 'bank_name', 'rejection_file'];
     protected $primaryKey = 'id';  
     public $timestamps = true;
 

@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\InterviewStatus;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -16,12 +15,13 @@ class InterviewStatusSeeder extends Seeder
     {
         $interview_datas = [ 
             [
-                'ar'=> 'فـي الانـتـظـار '
+                'en' => 'Pending'
             ],
             [
-                'ar'=> 'قـفـل الـمـقـابـلة '
+                'en' => 'Interview Closed'
             ]
-         ];
+        ];
+        
 
          
         DB::table('interview_status')->delete();
@@ -30,7 +30,7 @@ class InterviewStatusSeeder extends Seeder
         {
             InterviewStatus::create([
             
-                'interview_sataus_name' => $data['ar']
+                'interview_sataus_name' => $data['en']
             ]);
         }
     }

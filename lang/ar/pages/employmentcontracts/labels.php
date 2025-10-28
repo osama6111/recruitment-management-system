@@ -17,6 +17,12 @@ return [
     'c_day' => '  الـيـوم     ', 
 
 
+    'number_of_worker_neded' => ' العدد المطلوب ',
+    'number_of_contracted' => ' عدد المتعاقد معهم  ',
+    'contracted' => ' تعاقد  ',
+    'wait_for_contracted' => ' في انتظار التعاقد  ',
+    'contracted_done' => ' تم التعاقد',
+
 
 
 

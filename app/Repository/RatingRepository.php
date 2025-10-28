@@ -3,11 +3,8 @@
 namespace App\Repository;
 
 use App\Models\Acceptance;
-use App\Models\Interview;
 use App\Models\InterviewWorker;
-use App\Models\OrderDetail;
 use App\Models\Rating;
-use App\Models\Worker;
 
 class RatingRepository implements RatingRepositoryInterface
 {
@@ -19,8 +16,14 @@ class RatingRepository implements RatingRepositoryInterface
 
     public function allRatings()
     {
-        return Rating::paginate(10);
+        return Rating::whereHas('order', function ($query)  {
+            $query->where('order_status_id', 1);
+            }) ->with([
+                'order:id,serial_number,client_nationality,client_id',
+                'order.client:id,client_name,company'
+            ]);
     }
+
 
     public function RatingById($rating_id)
     {

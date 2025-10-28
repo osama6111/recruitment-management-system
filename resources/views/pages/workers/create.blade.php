@@ -74,9 +74,10 @@
                                     <div class="mb-4">
                                         <p class="mg-b-10"> {{  trans('pages/workers/labels.gender_id') }}</p>
                                         <select name="gender_id" class="form-control SlectBox" onclick="console.log($(this).val())" onchange="console.log('change is firing')">
-                                        <option value="" selected disabled>-- حدد الـنـوع --</option>
+                                        <option value="" selected disabled>-- {{ trans('pages/workers/default.choice') }}--</option>
                                         @foreach ($genders as $gender)
-                                                <option value="{{ $gender ->id }}">{{ $gender ->gender_name }}</option>
+                                                <option value="{{ $gender ->id }}" {{ old('gender_id') == $gender->id ? 'selected' : '' }}>
+                                                    {{ $gender ->gender_name }}</option>
                                             @endforeach
                                         </select>
                                     </div>
@@ -90,12 +91,19 @@
            
                                 </div>
                                 
+
                                 <div class="col col-lg-4">
-                                    <div class="form-group">
-                                        <label for="examplesection1">{{  trans('pages/workers/labels.postion') }} </label>
-                                        <input type="text" class="form-control" id="postion" name="postion" value="{{ old('postion') }}">
+                                    <div class="mb-4">
+                                        <p class="mg-b-10"> {{  trans('pages/workers/labels.postion') }}</p>
+                                        <select name="postion_id" class="form-control">
+                                        <option value="" selected disabled>-- {{ trans('pages/workers/default.choice') }}--</option>
+                                        @foreach ($postions as $postion)
+                                        <option value="{{ $postion->id }}" {{ old('postion_id') == $postion->id ? 'selected' : '' }}>
+                                            {{ $postion->postion_name }}
+                                        </option>                                           
+                                         @endforeach
+                                        </select>
                                     </div>
-           
                                 </div>
                             </div>
 
@@ -110,7 +118,7 @@
                                     <div class="mb-4">
                                         <p class="mg-b-10"> {{  trans('pages/workers/labels.residence_status_id') }}</p>
                                         <select name="residence_status_id" class="form-control SlectBox" onclick="console.log($(this).val())" onchange="console.log('change is firing')">
-                                        <option value="" selected disabled>-- حدد الـنـوع --</option>
+                                        <option value="" selected disabled>--{{ trans('pages/workers/default.choice') }}--</option>
                                         @foreach ($residences as $residence)
                                                 <option value="{{ $residence ->id }}">{{ $residence ->residence_status_name }}</option>
                                             @endforeach
@@ -171,7 +179,7 @@
                                     <div class="mb-4">
                                         <p class="mg-b-10"> {{  trans('pages/workers/labels.ads_gate_id') }}</p>
                                         <select name="ads_gate_id" class="form-control SlectBox" onclick="console.log($(this).val())" onchange="console.log('change is firing')">
-                                        <option value="" selected disabled>-- حدد  --</option>
+                                        <option value="" selected disabled>--{{ trans('pages/workers/default.choice') }} --</option>
                                         @foreach ($AdsGates as $add)
                                                 <option value="{{ $add ->id }}">{{ $add ->ads_gate_name }}</option>
                                             @endforeach
@@ -190,35 +198,30 @@
                                 <div class="col col-lg-12">
                                     <div> 
                                         <h5 class="text-muted card-sub-title">
-                                            <code> * صيغة المرفق png, jpg, jpeg, pdf </code>
+                                            <code> * png, jpg, jpeg, pdf </code>
                                         </h5>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="row">
-                                <div class="col col-lg-6">
-                                    <label for="examplesection1">{{  trans('pages/workers/labels.profile_image') }} </label>
-
-                                    <div class="col-lg-6 col-md-6">
-                                        <input type="file" name="profile_image" class="dropify" accept=".pdf,.jpg, .png, image/jpeg, image/png"
-                                                data-height="200" value="{{ old('profile_image') }}" />
+                                <div class="col-lg-6">
+                                    <div class="custom-file">
+                                        <label class="custom-file-label" for="customFile">
+                                            {{  trans('pages/workers/labels.profile_image') }} 
+                                            <span class="required"></span>
+                                        </label>
+                                        <input class="custom-file-input" id="customFile" type="file" name="profile_image" value="{{ old('profile_image', '') }}">
                                     </div>
-                                    
-                                    <br>
                                 </div>
-                            </div>
-
-                            <div class="row">
-                                <div class="col col-lg-6">
-                                    <label for="examplesection1">{{  trans('pages/workers/labels.cv_file') }} </label>
-
-                                    <div class="col-lg-6 col-md-6">
-                                        <input type="file" name="cv_file" class="dropify" accept=".pdf,.jpg, .png, image/jpeg, image/png"
-                                                data-height="200" value="{{ old('cv_file') }}"/>
+                                <div class="col-lg-6">
+                                    <div class="custom-file">
+                                        <label class="custom-file-label" for="customFile">
+                                            {{  trans('pages/workers/labels.cv_file') }} 
+                                            <span class="required"></span>
+                                        </label>
+                                        <input class="custom-file-input" id="customFile" type="file" name="cv_file" value="{{ old('cv_file', '') }}">
                                     </div>
-                                    
-                                    <br>
                                 </div>
                             </div>
 
@@ -247,8 +250,7 @@
 
 							</div>
                             <div class="modal-footer">
-                                <button class="btn ripple btn-primary" type="submit">حفظ</button>
-                                <button class="btn ripple btn-secondary" data-dismiss="modal" type="button">الغاء</button>
+                                <button class="btn ripple btn-primary" type="submit">{{  trans('pages/workers/default.save') }}</button>
                             </div>
 						</div>
 					</div>

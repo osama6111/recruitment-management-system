@@ -2,332 +2,92 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\DTOs\Interview\InterviewDetailsDTO;
+use App\DTOs\Interview\InterviewDTO;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\pages\StoreInterviewRequest;
+use App\Http\Requests\Pages\StoreInterviewRequest;
 use App\Models\Interview;
-use App\Models\InterviewAccept;
-use App\Models\InterviewReject;
 use App\Models\InterviewWorker;
-use App\Models\Location;
-use App\Models\Nationality;
 use App\Models\Order;
-use App\Models\OrderDetail;
-use App\Models\Postion;
-use App\Models\Worker;
-use App\Repository\InterviewRepositoryInterface;
-use Exception;
+use App\Services\Interview\InterviewService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class InterviewsController extends Controller
 {
 
-    public $Interview;
+    public $interviewService;
 
-    public function __construct(InterviewRepositoryInterface $interview)
+    public function __construct(InterviewService $interview)
     {
+      $this ->interviewService = $interview;
 
-      $this ->Interview = $interview;
+      $this->middleware('permission:Interviews', ['only' => ['index']]);
+      $this->middleware('permission:Create Interview', ['only' => ['create', 'store']]);
+      $this->middleware('permission:Edit Interview', ['only' => ['edit', 'update']]);
+      $this->middleware('permission:Delete Interview', ['only' => ['destroy']]);
 
     }
+
     public function index()
     {
-        $interviews = $this ->Interview->getInterviews();
 
-        $interviewIds = Interview::pluck('id')->toArray();
 
-        // $interviewWorkersCount = InterviewWorker::whereIn('interview_id', $interviewIds)->where('accepts_status', '=', 1)->count();
-        
-        $interviewWorkersCount = 0;
-        $locations = Location::all();
+        $interviews =  Interview::whereHas('order', function ($query)  {
+            $query->where('order_status_id', 1);
+            }) ->with([
+                'order:id,serial_number,client_nationality,worker_counter,client_id',
+                'order.client:id,client_name,company'
+            ])->paginate(10);
 
-        $workers = Worker::all();
-      
-        return view('pages.interviews.index', compact('interviews', 'locations', 'interviewWorkersCount','workers'));
-  
+
+
+
+
+            
+        return view('pages.interviews.index', compact('interviews'));
     }
 
     public function create(Request $request)
     {
-        $locations = Location::all();
+        $orders = Order::where('order_status_id', 1)->get();
 
-        $orders = Order::all();
-        $workers = Worker::all();
 
-        $list_ids = [];
+        // $old_workers = $this->isOldData() ?: []; 
+        // $old_workers = json_decode(json_encode($this->isOldData())) ?: []; 
+
+
         
-        return view('pages.interviews.create', compact('locations', 'orders', 'workers', 'list_ids'));
-  
+        return view('pages.interviews.create', compact( 'orders'));
     }
 
-    public function worker_list(Request $request, $interview_id)
-    {   
-        $interviews = $this ->Interview->getInterviewByPk($interview_id);
-
-        $Employeed_contract = $this ->Interview->getNotAvilableWorkersIds();
-
-        $avilable_workers = $this ->Interview->getAvilableWorkersIds();
-
-        $all_workers_in_this_order_interview_ids = $this ->Interview->getAllWorkerIdsInIThisOrder($interviews ->order_id);
-
-        $Remove_this = array_merge($Employeed_contract, $all_workers_in_this_order_interview_ids);
-
-        $detils = $this ->Interview->getOrderDetails($interviews ->order_id);
-
-        $list_ids = $this ->Interview->getAllWorkerIdsInIThisInterview($interviews ->id);
-
-        
-        $workers = Worker::whereNotIn('id', $Remove_this)->get();
-   
-        return view('pages.interviews.worker_list', compact( 'interviews', 'list_ids', 'workers', 'detils'));
-    }
-
-
-    public function add_worker_list(Request $request, $interview_id)
-    {           
-
-            $interview = $this ->Interview->getInterviewByPk($interview_id);
-
-            $getAllEmployeementIdsFromIntervireWorker = $this ->Interview->getAllEmployeementIdsFromIntervireWorker($interview);
-
-            $getAllEvaluateIdsFromInterviewWorker = $this ->Interview->getAllEvaluateIdsFromInterviewWorker($interview_id);
-        
-            $request ->worker_id == false ? $worker_id = [] : $worker_id = $request ->worker_id;
-
-            $Dont_remove_this = array_merge($getAllEvaluateIdsFromInterviewWorker, $getAllEmployeementIdsFromIntervireWorker);
-
-            $InterviewWorker = InterviewWorker::whereNotIn('worker_id', $Dont_remove_this)->where('interview_id', '=', $interview_id)->get();
-
-            if(!empty($InterviewWorker))
-            {
-                foreach($InterviewWorker as $list)
-                {
-                    $list ->delete();
-                }
-            }
-
-            
-            if(!empty($request ->worker_id))
-            {    
-                try
-                {
-                    for ( $i = 0, $ii = count($request ->worker_id); $i < $ii; $i++ )
-                    {
-                        if(!in_array($request ->worker_id[$i], $Dont_remove_this))
-                        {
-                            $interview_Workers = new InterviewWorker();
-            
-                            $interview_Workers ->interview_id = $request ->interview_id[$i];
-                            $interview_Workers ->order_id = $interview ->order_id;
-                            $interview_Workers ->worker_id = $request ->worker_id[$i];
-        
-                            $interview_Workers ->save();
-
-                        }
-        
-                    }
-
-                    Order::handelOrderStatus($interview ->order_id);
-          
-                    toastr()->success(  'تـم حـفـظ الـعـمـال للمـقـابـلـة بـنـجـاح' );
-                    return redirect()->route('interviews.index');
-                }
-                catch(Exception $e)
-                { 
-                    return redirect()->back()->withErrors(['error', $e->getMessage()]);
-                }
-
-            }
-
-            toastr()->success(  'تـم حـفـظ الـعـمـال للمـقـابـلـة بـنـجـاح' );
-            return redirect()->route('interviews.index');
-  
-    }
-
-    public function worker_evaluation_list(Request $request, $interview_id)
-    {   
-        $worker_lists = InterviewWorker::where('interview_id', '=', $interview_id)->paginate(10);
-
-        $interviews = Interview::where('id', '=', $interview_id)->first();
-
-        return view('pages.interviews.worker_evaluation_list', compact('worker_lists', 'interviews'));
-    
-    }
-
-    public function add_worker_evaluation_list(Request $request, $interview_id)
-    { 
-        $interview = Interview::where('id', '=', $interview_id)->first();
-
-        $InterviewWorker = InterviewWorker::where('interview_id', '=', $interview_id)->where('emplpyement_status', '<>', 1)->get();
-    
-        if(!empty($InterviewWorker))
-        {
-            foreach($InterviewWorker as $list)
-            {
-                $list ->accepts_status = 0;
-                $list ->notes = '';
-    
-                $list ->save();            
-            }
-        }
-        
-        if($request ->worker_id != null)
-        {
-            if($request ->post('worker_id'))
-            {
-                $accepts = InterviewWorker::whereIn('worker_id', $request ->worker_id)->get();
-    
-                try
-                {
-                    if(!empty($accepts))
-                    {
-                        $chek = [];
-    
-                        foreach($accepts as $accept)
-                        {
-    
-                            for ( $i = 0, $ii = count($request ->worker_id); $i < $ii; $i++ )
-                            {
-                                $accept ->accepts_status = '1';
-                                $accept ->notes = $request ->notes[$i] == null ? '...' : $request ->notes[$i];
-                
-                                $accept ->save();
-    
-                                $chek[] = $accept;
-    
-                                break;
-                            }
-    
-                        }
-    
-                    }
-    
-                    Order::handelOrderStatus($interview ->order_id);
-                    toastr()->success(  'تـم تـقـيـيـم الـعـمـال  بـنـجـاح' );
-                    return redirect()->route('interviews.index');
-                }
-                catch(Exception $e)
-                { 
-                    return redirect()->back()->withErrors(['error', $e->getMessage()]);
-                }
-            }
-
-        }
-
-        toastr()->success(  'تـم تـقـيـيـم الـعـمـال  بـنـجـاح' );
-        return redirect()->route('interviews.index');
-
-
-
-
-
-    }
     public function store(StoreInterviewRequest $request)
     {
+        $InterviewDTO = InterviewDTO::fromArray($request->validated());
+        $InterviewDetailsDTO = InterviewDetailsDTO::fromArray($request->validated());
 
-  
-        $InterView = new Interview();
-        $InterView ->order_id = $request ->order_id;
-        $InterView ->date_day = $request ->date_day;
-        $InterView ->time_day = $request ->time_day;
-        $InterView ->location_id = $request ->location_id;
-        $InterView ->interview_type = $request ->interview_type;
-        $InterView ->interview_status_id = 1;
-
-        try{
-  
-            if($InterView ->save())
-            {
-                if($request ->worker_id)
-                {        
-                    for ( $i = 0, $ii = count($request ->worker_id); $i < $ii; $i++ )
-                    {
-                        $interview_Workers = new InterviewWorker();
-        
-                        $interview_Workers ->interview_id = $InterView ->id;
-                        $interview_Workers ->order_id = $request ->order_id;
-                        $interview_Workers ->worker_id = $request ->worker_id[$i];
-        
-                        $interview_Workers ->save();
-                        
-                    }
-                }
-            
-                toastr()->success(' تـم انـشـاء مـقـابـلة  ');
-                return redirect()->route('interviews.index');
-            }
-            else
-            {
-              toastr()->error('خـطـا في انـشـاء مـقـابـلـة  ');
-              return redirect()->back();
-            }
-      
-          } catch(Exception $e)
-          { 
-            return redirect()->back()->withErrors(['error', $e->getMessage()]);
-          }
-    }
-
-    public function interview_close(Request $request, $interview_id)
-    {   
-        $interviews = Interview::where('id', '=', $interview_id)->first();
-
-        $interviews ->close_status = 1;
-        $interviews ->interview_status_id  = 2;
-
-        try
+        if ($this->interviewService->createInterview($InterviewDTO, $InterviewDetailsDTO)) 
         {
-            if($interviews ->save())
-            {
-                Order::handelOrderStatus($interviews ->order_id);
-
-                toastr()->success(  'تـم قـفـل الـمـقـابـلة بـنـجـاح   ' );
-                return redirect()->route('interviews.index');
-            }
+            toastr()->success(trans('pages/interviews/message.message_create_success'));
+            return redirect()->route('interviews.index');
         }
-        catch(Exception $e)
-        { 
-            return redirect()->back()->withErrors(['error', $e->getMessage()]);
-        }
-        
-        return view('pages.interviews.index');
+
     }
 
-
-    public function show_worker_evaluation_list(Request $request, $interview_id)
-    {   
-        $worker_lists = InterviewWorker::where('interview_id', '=', $interview_id)->paginate(10);
-
-        $interviews = Interview::where('id', '=', $interview_id)->first();
-
-        return view('pages.interviews.show_worker_evaluation_list', compact('worker_lists', 'interviews'));
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
     public function edit(string $id)
     {
-        $interviews = Interview::findOrFail($id);
 
-        $interview_workers = InterviewWorker::where('interview_id', '=', $id)->get();
-        $locations = Location::all();
-
-        $orders = Order::all();
+        $interviews = $this ->interviewService->getInterviewsPk($id);
         $workers = Order::getAvaliableWorkersAjax($interviews ->order_id, false);
-        
+        $interview_workers = InterviewWorker::where('interview_id', '=', $id)->get();
+        $orders = Order::where('order_status_id', 1)->get();
+
 
         $list_ids = InterviewWorker::where('interview_id', '=', $id)->pluck('worker_id')->toArray();
         
-        return view('pages.interviews.edit', compact('locations', 'orders', 'workers', 'list_ids', 'interviews', 'interview_workers'));
+ 
+
+
+        return view('pages.interviews.edit', compact( 'orders', 'workers', 'list_ids', 'interviews', 'interview_workers'));
   
     }
 
@@ -337,55 +97,17 @@ class InterviewsController extends Controller
     public function update(StoreInterviewRequest $request, string $id)
     {
 
-        $InterView = Interview::findOrFail($id);
-        $InterView ->order_id = $request ->order_id;
-        $InterView ->date_day = $request ->date_day;
-        $InterView ->time_day = $request ->time_day;
-        $InterView ->location_id = $request ->location_id;
-        $InterView ->interview_type = $request ->interview_type;
+        $InterView = $this ->interviewService->getInterviewsPk($id);
 
-        try{
-  
-            if($InterView ->save())
-            {
-                $interview_Workers =  InterviewWorker::where('interview_id', '=', $id)->get();
 
-                if(!empty($interview_Workers))
-                {
-                    foreach($interview_Workers as $list)
-                    {
-                        $list ->delete();
-                    }
-                }
-                
-                if($request ->worker_id)
-                {        
-                    for ( $i = 0, $ii = count($request ->worker_id); $i < $ii; $i++ )
-                    {
-                        $interview_Workers = new InterviewWorker();
-        
-                        $interview_Workers ->interview_id = $InterView ->id;
-                        $interview_Workers ->order_id = $request ->order_id;
-                        $interview_Workers ->worker_id = $request ->worker_id[$i];
-        
-                        $interview_Workers ->save();
-                        
-                    }
-                }
-            
-                toastr()->success(' تـم انـشـاء مـقـابـلة  ');
-                return redirect()->route('interviews.index');
-            }
-            else
-            {
-              toastr()->error('خـطـا في انـشـاء مـقـابـلـة  ');
-              return redirect()->back();
-            }
-      
-          } catch(Exception $e)
-          { 
-            return redirect()->back()->withErrors(['error', $e->getMessage()]);
-          }
+        $InterviewDTO = InterviewDTO::fromArray($request->validated());
+        $InterviewDetailsDTO = InterviewDetailsDTO::fromArray($request->validated());
+
+        if ($this->interviewService->updateInterview($id, $InterviewDTO, $InterviewDetailsDTO)) 
+        {
+            toastr()->success(trans('pages/interviews/message.message_create_success'));
+            return redirect()->route('interviews.index');
+        }
     }
 
     /**
@@ -393,6 +115,45 @@ class InterviewsController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $this ->interviewService->getInterviewsPk($id);
+
+        if ($this->interviewService->destroyInterview($id)) 
+        {
+            toastr()->success(trans('pages/interviews/message.message_create_success'));
+            return redirect()->route('interviews.index');
+        }
+        
+    }
+
+    public function isOldData()
+    {
+        // استرجاع البيانات القديمة مباشرة باستخدام `old()`، وضمان أنها مصفوفة دائمًا
+        $workerIds = (array) old('worker_id', []);
+        $interviewIds = (array) old('interview_id', []);
+        $workerNames = (array) old('worker_name', []);
+        $nationalities = (array) old('nationality', []);
+        $positions = (array) old('potition', []);
+        $currentSalaries = (array) old('current_salary', []);
+        $askingSalaries = (array) old('asking_sallary', []);
+    
+        // التحقق مما إذا كان هناك أي بيانات قديمة صالحة
+        if (empty($workerIds)) {
+            return false;
+        }
+    
+        // تحويل البيانات إلى كائنات منظمة لتمريرها إلى `Blade`
+        return collect($workerIds)->map(function ($workerId, $index) use (
+            $interviewIds, $workerNames, $nationalities, $positions, $currentSalaries, $askingSalaries
+        ) {
+            return [
+                'worker_id' => (string) ($workerId ?? ''),  // تحويل إلى نص لتجنب الأخطاء
+                'interview_id' => (string) ($interviewIds[$index] ?? ''), 
+                'worker_name' => (string) ($workerNames[$index] ?? ''), 
+                'nationality' => (string) ($nationalities[$index] ?? ''), 
+                'potition' => (string) ($positions[$index] ?? 'غير محدد'), 
+                'current_salary' => (string) ($currentSalaries[$index] ?? 'غير متوفر'),
+                'asking_sallary' => (string) ($askingSalaries[$index] ?? '0.00'),
+            ];
+        })->values();
     }
 }

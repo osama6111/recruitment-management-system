@@ -16,6 +16,9 @@ return [
     'warnig_orders' => ' هل انت متأكد من عملية الحذف ؟  ',
     'interview' => ' طـلب مقـابـلة   ',
 
+
+
+
     // table seting
     'submit' => ' حفظ البيانات  ',
     'processes' => ' العمليات  ',
@@ -24,7 +27,21 @@ return [
     'add' => ' اضافة  ',
     'show' => ' اسـتـعـراض  ',
 
+    'choice' => ' اختر   ',
+    'cancel' => ' الغاء   ',
+    'save' => ' حفظ   ',
+
+
+    'change_status' => ' تغيير الحالة   ',
+    'payment' => '  سداد   ',
+
+
+
+
+
     'delete_selected_rows' => 'حذف الـطـلـب المختارة',
+    'No_data_available_to_display' => ' لا تـوجـد بـيـانـات لـعـرضـهـا ',
+
 
 
     'delete' => ' حذف  ',

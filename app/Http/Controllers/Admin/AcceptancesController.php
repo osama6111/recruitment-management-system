@@ -10,125 +10,77 @@ use Illuminate\Http\Request;
 
 class AcceptancesController extends Controller 
 {
-
-  /**
-   * Display a listing of the resource.
-   *
-   * @return Response
-   */
-  public function index()
-  {
-
-    $acceptances = Acceptance::paginate(10);
-      return view('pages.acceptances.index', compact('acceptances'));
-    
-  }
-
-  /**
-   * Show the form for creating a new resource.
-   *
-   * @return Response
-   */
-  public function create()
-  {
-    
-  }
-
-  /**
-   * Store a newly created resource in storage.
-   *
-   * @return Response
-   */
-  public function store(Request $request)
-  {
-    
-  }
-
-  /**
-   * Display the specified resource.
-   *
-   * @param  int  $id
-   * @return Response
-   */
-  public function show($id)
-  {
-    
-  }
-
-  /**
-   * Show the form for editing the specified resource.
-   *
-   * @param  int  $id
-   * @return Response
-   */
-  public function edit($id)
-  {
-
-    $acceptances = Acceptance::find($id);
-    $workers = AcceptanceArray::where('acceptance_id', $id)->get();
-
-    // return $workers;
-    return view('pages.acceptances.edit', compact('acceptances', 'workers'));
-    
-  }
-
-  /**
-   * Update the specified resource in storage.
-   *
-   * @param  int  $id
-   * @return Response
-   */
-  public function update(Request $request ,$id)
-  {
-
-    $acceptance = Acceptance::findOrFail($id);
-
-
-
-    if(!empty($request ->worker_id))
+    public function __construct()
     {
-      for ( $i = 0, $ii = count($request ->worker_id); $i < $ii; $i++ )
-      {
-        if($request ->rating_status[$i] == 1)
-        {
-
-            $accepts = Acceptance::where('order_id', $acceptance ->order_id)->first();
-            $arrays = AcceptanceArray::where('worker_id', $request ->worker_id[$i])->first();
-
-            $InterviewWorker = new InterviewWorker();
-
-            $InterviewWorker ->interview_id = $arrays ->interview_id;
-            $InterviewWorker ->worker_id = $request ->worker_id[$i];
-            $InterviewWorker ->order_id = $arrays ->order_id;
-            $InterviewWorker ->notes = '';
-
-            if($InterviewWorker ->save())
-            {
-                $arrays ->delete();
-            }
-        }
-
-      }
-      toastr()->success(trans('pages/acceptances/message.message_create_success'));
-      return redirect()->route('acceptances.index');
-
+        $this->middleware('permission:Accepteds', ['only' => ['index']]);
+        $this->middleware('permission:Back Accepted', ['only' => ['edit', 'update']]);
     }
 
-    return redirect()->back()->withErrors('خـطـأ فـي الـبـيـانـات');
-    
-  }
+    /**
+     * عرض قائمة المقبولين.
+     */
+    public function index()
+    {
 
-  /**
-   * Remove the specified resource from storage.
-   *
-   * @param  int  $id
-   * @return Response
-   */
-  public function destroy($id)
-  {
-    
-  }
-  
+        $acceptances =  Acceptance::whereHas('order', function ($query)  {
+            $query->where('order_status_id', 1);
+            }) ->with([
+                'order:id,serial_number,client_nationality,client_id',
+                'order.client:id,client_name,company'
+            ])->paginate(10);
+
+
+        return view('pages.acceptances.index', compact('acceptances'));
+    }
+
+    /**
+     * عرض نموذج تعديل القبول.
+     */
+    public function edit($id)
+    {
+        $acceptances = Acceptance::findOrFail($id);
+        $workers = AcceptanceArray::where('acceptance_id', $id)->get();
+
+        return view('pages.acceptances.edit', compact('acceptances', 'workers'));
+    }
+
+    /**
+     * تحديث بيانات القبول.
+     */
+    public function update(Request $request, $id)
+    {
+        $acceptance = Acceptance::findOrFail($id);
+
+        if (!empty($request->worker_id)) {
+            foreach ($request->worker_id as $index => $workerId) {
+                if ($request->rating_status[$index] == 1) {
+                    $array = AcceptanceArray::where('worker_id', $workerId)->first();
+
+                    if ($array) {
+                        InterviewWorker::create([
+                            'interview_id' => $array->interview_id,
+                            'worker_id'    => $workerId,
+                            'order_id'     => $array->order_id,
+                            'notes'        => '',
+                        ]);
+
+                        $array->delete();
+                    }
+                }
+            }
+
+            toastr()->success(trans('pages/acceptances/message.message_create_success'));
+            return redirect()->route('acceptances.index');
+        }
+
+        return redirect()->back()->withErrors('خـطـأ فـي الـبـيـانـات');
+    }
+
+    /**
+     * حذف القبول.
+     */
+    public function destroy($id)
+    {
+        //
+    }
 }
-
-?>

@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\AdsGate;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -16,24 +15,25 @@ class AdsGateSeeder extends Seeder
     {
         $Ads_data = [ 
             [
-                'ar'=> ' فـيـسـبـوك '
+                'en' => 'Facebook'
             ],
             [
-                'ar'=> 'إنـسـتـغـرام'
+                'en' => 'Instagram'
             ],
             [
-                'ar'=> 'تـيـك تـوك'
+                'en' => 'TikTok'
             ],
             [
-                'ar'=> 'تـويـتـر'
+                'en' => 'Twitter'
             ],
             [
-                'ar'=> 'صـديـق'
+                'en' => 'Friend'
             ],
             [
-                'ar'=> 'غـيـر ذلـك'
+                'en' => 'Other'
             ],
-         ];
+        ];
+        
 
          
         DB::table('ads_gates')->delete();
@@ -42,7 +42,7 @@ class AdsGateSeeder extends Seeder
         {
             AdsGate::create([
             
-                'ads_gate_name' => $data['ar']
+                'ads_gate_name' => $data['en']
             ]);
         }
     

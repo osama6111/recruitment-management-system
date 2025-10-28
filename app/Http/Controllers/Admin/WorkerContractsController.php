@@ -3,17 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\pages\StoreWorkersRequest;
-use App\Models\Interview;
+use App\Http\Requests\Pages\StoreWorkersRequest;
 use App\Models\InterviewWorker;
 use App\Models\Worker;
-use App\Models\WorkerContract;
-use App\Models\WorkerContractArray;
 use Exception;
-use Illuminate\Support\Facades\Storage;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
 
 class WorkerContractsController extends Controller 
 {

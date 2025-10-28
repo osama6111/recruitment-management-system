@@ -10,7 +10,10 @@
 		@include('layouts.head')
 	</head>
 
-	<body class="main-body app sidebar-mini">
+	@php
+		$sidebarState = isset($_COOKIE['sidebarState']) ? $_COOKIE['sidebarState'] : 'open'; // القيمة الافتراضية "open"
+	@endphp
+	<body class="{{ $sidebarState == 'open' ? 'main-body app sidebar-mini active' : 'main-body app sidebar-mini active sidenav-toggled' }}">
 		<!-- Loader -->
 		<div id="global-loader">
 			<img src="{{URL::asset('assets/img/loader.svg')}}" class="loader-img" alt="Loader">

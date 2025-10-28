@@ -14,8 +14,8 @@
 <script src="{{URL::asset('assets/plugins/rating/jquery.barrating.js')}}"></script>
 
 <!--Internal  Perfect-scrollbar js -->
-<script src="{{URL::asset('assets/plugins/perfect-scrollbar/perfect-scrollbar.min.js')}}"></script>
-<script src="{{URL::asset('assets/plugins/perfect-scrollbar/p-scroll.js')}}"></script>
+{{-- <script src="{{URL::asset('assets/plugins/perfect-scrollbar/perfect-scrollbar.min.js')}}"></script> --}}
+{{-- <script src="{{URL::asset('assets/plugins/perfect-scrollbar/p-scroll.js')}}"></script> --}}
 <!--Internal Sparkline js -->
 <script src="{{URL::asset('assets/plugins/jquery-sparkline/jquery.sparkline.min.js')}}"></script>
 <!-- Custom Scroll bar Js-->
@@ -67,3 +67,5 @@
 <!-- custom js -->
 <script src="{{URL::asset('assets/js/custom.js')}}"></script><!-- Left-menu js-->
 <script src="{{URL::asset('assets/plugins/side-menu/sidemenu.js')}}"></script>
+<script src="{{URL::asset('assets/js/sidebar.js')}}"></script><!-- Left-menu js-->
+

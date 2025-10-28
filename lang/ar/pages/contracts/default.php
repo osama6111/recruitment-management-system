@@ -16,16 +16,27 @@ return [
     'warnig_contracts' => ' هل انت متأكد من عملية الحذف ؟  ',
     'interview' => ' طـلب مقـابـلة   ',
 
-    // table seting
-    'submit' => ' حفظ البيانات  ',
-    'processes' => ' العمليات  ',
-    'edit' => ' تعديل  ',
-    'update' => ' تحديث  ',
-    'add' => ' اضافة  ',
-    'show' => ' اسـتـعـراض  ',
+        // table seting
+        'submit' => ' حفظ البيانات  ',
+        'processes' => ' العمليات  ',
+        'edit' => ' تعديل  ',
+        'update' => ' تحديث  ',
+        'add' => ' اضافة  ',
+        'show' => ' اسـتـعـراض  ',
+    
+        'choice' => ' اختر   ',
+        'rating' => ' تقييم   ',
+    
+        'cancel' => ' الغاء   ',
+        'save' => ' حفظ   ',
+        'end_contracted' => ' انهاء العقد   ',
 
-    'delete_selected_rows' => 'حذف الـتـعـاقـد المختارة',
-
+    
+    
+    
+        'delete_selected_rows' => 'حذف الـطـلـب المختارة',
+        'No_data_available_to_display' => ' لا تـوجـد بـيـانـات لـعـرضـهـا ',
+    
 
     'delete' => ' حذف  ',
     'close' => ' اغلاق  ',

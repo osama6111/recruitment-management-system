@@ -3,19 +3,51 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Carbon\Carbon;
 
 class Worker extends Model 
 {
     protected $table = 'workers';
-    protected $fillable = ['worker_name', 'residence_num', 'residence_date', 'residence_status_id', 'worker_status'];
+    protected $fillable = ['worker_name', 'worker_id', 'residence_num', 'residence_date', 'residence_status_id', 'worker_status'];
     protected $primaryKey = 'id';   
     public $timestamps = true;
 
 
 
+    
+    public function scopeFilterWorkers($query, $filters)
+    {
+        
+
+        $query
+            ->when(isset($filters['worker_name']) && $filters['worker_name'], function ($q) use ($filters) {
+                    $q->where('worker_name', 'like', "%{$filters['worker_name']}%");
+            })
+            ->when(isset($filters['residence_status_id']) && $filters['residence_status_id'], function ($q) use ($filters) {
+                $q->where('residence_status_id', $filters['residence_status_id']);
+            })
+            ->when(isset($filters['worker_status']) && $filters['worker_status'], function ($q) use ($filters) {
+                $q->where('worker_status', $filters['worker_status']);
+            })
+            ->when(isset($filters['residence_num']) && $filters['residence_num'], function ($q) use ($filters) {
+                $q->where('residence_num', $filters['residence_num']);
+            })
+            ->when(isset($filters['nationality']) && $filters['nationality'], function ($q) use ($filters) {
+                $q->whereHas('worker_detail', function($q) use($filters) {
+                    $q->where('nationality', $filters['nationality']);
+                });
+            })
+            ->when(isset($filters['postion']) && $filters['postion'], function ($q) use ($filters) {
+                $q->whereHas('worker_detail', function($q) use($filters) {
+                    $q->where('postion', $filters['postion']);
+                });
+            });
+
+    }
+
     public function worker_detail()
     {
-        return $this ->hasOne(WorkerDetail::class);
+        return $this ->hasOne(WorkerDetail::class, 'worker_id');
     }
 
     public function residence_status()

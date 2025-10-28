@@ -3,17 +3,14 @@
 return [
 
 
+    'client_name' => 'Client',
+    'company' => 'Company',
+    'field' => 'Field',
+    'phone_number' => 'Phone',
+    'VAT_number' => 'VAT Number',
+    'CR_upoad' => 'File',
+    'user_id' => 'Employee Name',
 
-    'client_name' => ' اسـم الـعـمـيـل    ',
-    'company_id' => '   الـشـركـة   ',
-    'field_id' => '  الـحـقـل    ',
-    'VAT_number' => '  رقم ضريبة القيمة المضافة    ',
-    'CR_upoad' => '  الـمـلـف    ',
-    'user_id' => '   اسـم الـمـوظـف   ',
-
-
-    'grade_id' => ' المرحلة ',
-
-    'notes' => ' ملاحظات  ',
+    'notes' => 'Notes',
 
 ];

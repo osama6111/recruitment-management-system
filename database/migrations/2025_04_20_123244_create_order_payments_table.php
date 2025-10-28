@@ -15,6 +15,8 @@ class CreateOrderPaymentsTable extends Migration {
 			$table->decimal('price')->default(0.00);
 			$table->tinyInteger('pay_type');
 			$table->string('pay_date');
+			$table->string('payment_receipt_file');
+
 			$table->timestamps();
 		});
 	}

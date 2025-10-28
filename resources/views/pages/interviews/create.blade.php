@@ -1,372 +1,373 @@
 @extends('layouts.master')
+
 @section('css')
 @endsection
+
 @section('page-header')
-				<!-- breadcrumb -->
-				<div class="breadcrumb-header justify-content-between">
-					<div class="my-auto">
-						<div class="d-flex">
-							<h4 class="content-title mb-0 my-auto">{{  trans('pages/interviews/default.breadcrumb_home') }}</h4><span class="text-muted mt-1 tx-13 mr-2 mb-0">/ {{  trans('pages/orderpayment/default.breadcrumb_curent') }}</span>
-						</div>
-					</div>
-				</div>
-				<!-- breadcrumb -->
+    <!-- breadcrumb -->
+    <div class="breadcrumb-header justify-content-between">
+        <div class="my-auto">
+            <div class="d-flex">
+                <h4 class="content-title mb-0 my-auto">{{ trans('pages/interviews/default.breadcrumb_home') }}</h4>
+                <span class="text-muted mt-1 tx-13 mr-2 mb-0">/ {{ trans('pages/interviews/default.breadcrumb_curent') }}</span>
+            </div>
+        </div>
+    </div>
+    <!-- breadcrumb -->
 @endsection
+
 @section('content')
+    <form action="{{ Route('interviews.store') }}" method="post" enctype="multipart/form-data">
+        @method('post')
+        @csrf
 
+        <div class="row">
+            <div class="col-xl-12">
+                <div class="card mg-b-20">
+                    <div class="card-body">
+                        {{-- start session messages --}}
+                        @if($errors->any())
+                            <div class="alert alert-danger">
+                                <ul>
+                                    @foreach($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
+                        {{-- end session messages --}}
 
-            <form action="{{ Route('interviews.store') }}" method="post" enctype="multipart/form-data">
-
-                @method('post')
-                @csrf
-
-
-				<div class="row">
-					<div class="col-xl-12">
-						<div class="card mg-b-20">
-					
-							<div class="card-body">
-
-
-								{{-- start session messages --}}
-								@if($errors->any())
-								<div class="alert alert-danger">
-									<ul>
-										@foreach($errors->all() as $error)
-											<li> {{ $error }} </li>
-										@endforeach
-									</ul>
-								</div>
-							@endif
-							{{-- end session messages --}}
-
-
-
-                            <div aria-multiselectable="true" class="accordion accordion-dark" id="accordion2" role="tablist">
-
-                                <div class="card mb-0">
-                                    <div class="card-header" id="headingOne2" role="tab">
-                                        <a aria-controls="collapseOne2" aria-expanded="true" data-toggle="collapse" href="#collapseOne2" class=""> بـيـانـات المقابلة </a>
-                                    </div>
-                                    <div aria-labelledby="headingOne2" class="collapse show" data-parent="#accordion2" id="collapseOne2" role="tabpanel" style="">
-                                        <div class="card-body">
-
-                                            <div class="row">
-
-                                                <div class="col col-lg-4">
-                                                    <div class="mb-4">
-                                                        <p class="mg-b-10"> {{  trans('pages/interviews/labels.order_id') }}</p>
-                                                        <select id="order_id" name="order_id" class="form-control SlectBox" onclick="console.log($(this).val())" onchange="console.log('change is firing')">
-                                                            <option value="" selected disabled>-- حدد  --</option>
-                                                            @foreach ($orders as $order)
-                                                                <option value="{{ $order ->id }}">{{ $order ->serial_number }}</option>
-                                                            @endforeach
-                                                        </select>
-                                                    </div>
-                                                </div>
-                
-                                                <div class="col col-lg-4">
-                                                    <div class="mb-4">
-                                                        <p class="mg-b-10"> {{  trans('pages/interviews/labels.interview_type') }}</p>
-                                                        <select name="interview_type" class="form-control SlectBox" onclick="console.log($(this).val())" onchange="console.log('change is firing')">
-                                                            <option value="" selected disabled>-- حدد  --</option>
-                                                            <option value="1">{{  trans('pages/interviews/labels.interview_type_1') }}</option>
-                                                            <option value="2">{{  trans('pages/interviews/labels.interview_type_2') }}</option>
-                                                        </select>
-                                                    </div>
-                                                </div>
-                
-                                                <div class="col col-lg-4">
-                                                    <div class="mb-4">
-                                                        <p class="mg-b-10"> {{  trans('pages/interviews/labels.location_id') }}</p>
-                                                        <select name="location_id" class="form-control SlectBox" onclick="console.log($(this).val())" onchange="console.log('change is firing')">
-                                                        <option value="" selected disabled>-- حدد  --</option>
-                                                            @foreach ($locations as $location)
-                                                                <option value="{{ $location ->id }}">{{  $location ->location_name }}</option>
-                                                            @endforeach
-                                                        </select>
-                                                    </div>
-                                                </div>
-                                            </div>
-                
-                
-                                            <div class="row">
-                                                <div class="col col-lg-6">
-                                                    <div class="form-group">
-                                                        <label for="examplesection1">{{  trans('pages/interviews/labels.date_day') }} </label>
-                                                        <input type="date" class="form-control" id="date_day" name="date_day" >
-                                                    </div>
-                                                </div>
-                
-                                                <div class="col col-lg-6">
-                                                    <div class="form-group">
-                                                        <label for="examplesection1">{{  trans('pages/interviews/labels.time_day') }} </label>
-                                                        <input type="time" class="form-control" id="time_day" name="time_day" >
-                                                    </div>
-                                                </div>
-                
-                                            </div>
-
-         
-                                        </div>
-                                    </div>
+                        <div aria-multiselectable="true" class="accordion accordion-dark" id="accordion2" role="tablist">
+                            
+                            <!-- Interview Details Section -->
+                            <div class="card mb-0">
+                                <div class="card-header" id="headingOne2" role="tab">
+                                    <a aria-controls="collapseOne2" aria-expanded="true" data-toggle="collapse" href="#collapseOne2" class="">
+                                        {{ trans('pages/interviews/default.create_details') }}
+                                    </a>
                                 </div>
-                                <div class="card mb-0">
-                                    <div class="card-header" id="headingThree2" role="tab">
-                                        <a aria-controls="collapseThree2" aria-expanded="false" class="collapsed" data-toggle="collapse" href="#collapseThree2">  إخـتـر الـعـامـل </a>
-                                    </div>
-                                    <div aria-labelledby="headingThree2" class="collapse" data-parent="#accordion2" id="collapseThree2" role="tabpanel" style="">
-                                        <div class="card-body">
+                                <div aria-labelledby="headingOne2" class="collapse show" data-parent="#accordion2" id="collapseOne2" role="tabpanel">
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col col-lg-4">
+                                                <div class="mb-4">
+                                                    <p class="mg-b-10">{{ trans('pages/interviews/labels.order_id') }}</p>
+                                                    <select id="order_id" name="order_id" class="form-control SlectBox">
+                                                        <option value="" selected disabled>-- {{ trans('pages/interviews/default.choice') }} --</option>
+                                                        @foreach ($orders as $order)
+                                                            <option value="{{ $order->id }}" {{ old('order_id') == $order->id ? 'selected' : '' }}>
+                                                                {{ $order->serial_number }}
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
+                                                    
+                                                </div>
+                                            </div>
 
-                                            <div class="row">
+                                            <div class="col col-lg-4">
+                                                <div class="mb-4">
+                                                    <p class="mg-b-10">{{ trans('pages/interviews/labels.interview_type') }}</p>
+                                                    <select name="interview_type" class="form-control SlectBox">
+                                                        <option value="" selected disabled>-- {{ trans('pages/interviews/default.choice') }} --</option>
+                                                        <option value="2" {{ old('interview_type') == 1 ? 'selected' : '' }}>
+                                                            {{ trans('pages/interviews/labels.interview_type_1') }}
+                                                        </option>                                                       
+                                                         <option value="2" {{ old('interview_type') == 2 ? 'selected' : '' }}>
+                                                            {{ trans('pages/interviews/labels.interview_type_2') }}
+                                                        </option>
+                                                    </select>
+                                                </div>
+                                            </div>
+
+                                            <div class="col col-lg-4">
                                                 <div class="form-group">
-                                                    <button style="height: 35px;" type="submit" class="btn btn-primary btn-block biw btn_add" id="add-order-form-btn btn_add"><i class="fa fa-plus"></i>  اضـف الـمـحـدد  </button>
+                                                    <label for="examplesection1">{{ trans('pages/interviews/labels.location_id') }}</label>
+                                                    <input type="text" class="form-control" id="location" name="location" value="{{ old('location', '') }}">
                                                 </div>
                                             </div>
-                                            <div class="row">
-                                                <div class="table-responsive">
-                                                    <table class="table text-md-nowrap" id="example1">
-                                                        <thead>
-                                                            <tr>
-                                                                <th class="wd-10p border-bottom-0"> حدد  </th>
-                                                                <th class="wd-16p border-bottom-0">  الـعـامـل </th>
-                                                                <th class="wd-16p border-bottom-0"> الـجـنـسـيـة</th>
-                                                                <th class="wd-14p border-bottom-0">الـمـهـنـة</th>
-                                                                <th class="wd-14p border-bottom-0"> ر/ حالي  </th>
-                                                                <th class="wd-14p border-bottom-0">  ر / متوقع  </th>
-                                                                <th class="wd-14p border-bottom-0">  الإقـامـة </th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody id="os_id">
-     
-                                                        </tbody>
-                                                    </table>
+                                            
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="col col-lg-6">
+                                                <div class="form-group">
+                                                    <label for="examplesection1">{{ trans('pages/interviews/labels.date_day') }}</label>
+                                                    <input type="date" class="form-control" id="date_day" name="date_day" value="{{ old('date_day', '') }}">
                                                 </div>
-                                            </div>                                
+                                            </div>
+                                        
+                                            <div class="col col-lg-6">
+                                                <div class="form-group">
+                                                    <label for="examplesection1">{{ trans('pages/interviews/labels.time_day') }}</label>
+                                                    <input type="time" class="form-control" id="time_day" name="time_day" value="{{ old('time_day', '') }}">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Worker Selection Section -->
+                            <div class="card mb-0">
+                                <div class="card-header" id="headingThree2" role="tab">
+                                    <a aria-controls="collapseThree2" aria-expanded="false" class="collapsed" data-toggle="collapse" href="#collapseThree2">
+                                        {{ trans('pages/interviews/default.choice_worker') }}
+                                    </a>
+                                </div>
+                                <div aria-labelledby="headingThree2" class="collapse" data-parent="#accordion2" id="collapseThree2" role="tabpanel">
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="form-group">
+                                                <button style="height: 35px;" type="submit" class="btn btn-primary btn-block biw btn_add" id="add-order-form-btn btn_add">
+                                                    <i class="fa fa-plus"></i> {{ trans('pages/interviews/default.add_select') }} 
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div class="row">
+                                            <div class="table-responsive">
+                                                <table class="table text-md-nowrap" id="interviewDateTables">
+                                                    <thead>
+                                                        <tr>
+                                                            <th class="wd-10p border-bottom-0">{{ trans('pages/interviews/default.choice') }}</th>
+                                                            <th class="wd-16p border-bottom-0">{{ trans('pages/workers/labels.worker_name') }}</th>
+                                                            <th class="wd-16p border-bottom-0">{{ trans('pages/workers/labels.nationality') }}</th>
+                                                            <th class="wd-14p border-bottom-0">{{ trans('pages/workers/labels.postion') }}</th>
+                                                            <th class="wd-14p border-bottom-0">{{ trans('pages/workers/labels.current_salary') }}</th>
+                                                            <th class="wd-14p border-bottom-0">{{ trans('pages/workers/labels.asking_sallary') }}</th>
+                                                            <th class="wd-14p border-bottom-0">{{ trans('pages/workers/labels.residence_num') }}</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody id="os_id"></tbody>
+                                                </table>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
+                            </div>
 
-                                <div class="card mb-0">
-                                    <div class="card-header" id="headingfour2" role="tab">
-                                        <a aria-controls="collapsefour2" aria-expanded="false" class="collapsed" data-toggle="collapse" href="#collapsefour2"> حفظ الـبـيـانـات </a>
-                                    </div>
-                                    <div aria-labelledby="headingfour2" class="collapse" data-parent="#accordion2" id="collapsefour2" role="tabpanel" style="">
-                                        <div class="card-body">
-                                            <div class="row" style="margin-bottom: 10px">
+                            <!-- Save Data Section -->
+                            <div class="card mb-0">
+                                <div class="card-header" id="headingfour2" role="tab">
+                                    <a aria-controls="collapsefour2" aria-expanded="false" class="collapsed" data-toggle="collapse" href="#collapsefour2">
+                                        {{ trans('pages/interviews/default.submit') }}
+                                    </a>
+                                </div>
+                                <div aria-labelledby="headingfour2" class="collapse" data-parent="#accordion2" id="collapsefour2" role="tabpanel">
+                                    <div class="card-body">
+                                        <div class="row" style="margin-bottom: 10px">
+                                            <div class="col col-lg-3">
+                                                <div class="form-group">
+                                                    <label for="examplesection1">{{ trans('pages/workers/labels.worker_name') }}</label>
+                                                </div>
+                                            </div>
+                                            <div class="col col-lg-2">
+                                                <p class="mg-b-10">{{ trans('pages/workers/labels.nationality') }}</p>
+                                            </div>
+                                            <div class="col col-lg-2">
+                                                <p class="mg-b-10">{{ trans('pages/workers/labels.postion') }}</p>
+                                            </div>
+                                            <div class="col col-lg-2">
+                                                <div class="form-group">
+                                                    <label for="examplesection1"> {{ trans('pages/workers/labels.current_salary') }} </label>
+                                                </div>
+                                            </div>
+                                            <div class="col col-lg-2">
+                                                <div class="form-group">
+                                                    <label for="examplesection1"> {{ trans('pages/workers/labels.asking_sallary') }} </label>
+                                                </div>
+                                            </div>
+                                            <div class="col col-lg-1">
+                                                <label for="examplesection1">{{ trans('pages/workers/default.delete') }}</label>
+                                            </div>
+                                        </div>
+                                        <div class="pends" id="pends">
+
+                                            @if(old('worker_id'))
+                                            @foreach (old('worker_id') as $index => $value)
+                                            <div class="row">
+                                                <!-- معرف العامل (مخفي) -->
+                                                <div class="col col-lg-3" style="display: none">
+                                                    <div class="form-group">
+                                                        <input type="text" class="form-control" name="worker_id[]" value="{{ old('worker_id')[$index] }}">
+                                                    </div>
+                                                </div>
+                                    
+                                                <!-- معرف المقابلة (مخفي) -->
+                                                <div class="col col-lg-3" style="display: none">
+                                                    <div class="form-group">
+                                                        <input type="text" class="form-control" name="interview_id[]" value="{{ old('interview_id')[$index] }}">
+                                                    </div>
+                                                </div>
+                                    
+                                                <!-- اسم العامل -->
                                                 <div class="col col-lg-3">
                                                     <div class="form-group">
-                                                        <label for="examplesection1"> الـعـامـل </label>
+                                                        <input type="text" class="form-control" name="worker_name[]" value="{{ old('worker_name')[$index] }}" readonly>
                                                     </div>
                                                 </div>
-                                                <div class="col col-lg-2">
-                                                    <p class="mg-b-10"> الـجـنـسـيـة </p>
-                                                </div>
-                                                <div class="col col-lg-2">
-                                                    <p class="mg-b-10"> الـمـهـنـة </p>
-                                                </div>
+                                    
+                                                <!-- الجنسية -->
                                                 <div class="col col-lg-2">
                                                     <div class="form-group">
-                                                        <label for="examplesection1">   ر/ حالي </label>
+                                                        <input type="text" class="form-control" name="nationality[]" value="{{ old('nationality')[$index] }}" readonly>
                                                     </div>
                                                 </div>
+                                    
+                                                <!-- الوظيفة -->
                                                 <div class="col col-lg-2">
-                                                  <div class="form-group">
-                                                      <label for="examplesection1">  ر / متوقع  </label>
-                                                  </div>
+                                                    <div class="form-group">
+                                                        <input type="text" class="form-control" name="potition[]" value="{{ old('potition')[$index] }}" readonly>
+                                                    </div>
                                                 </div>
+                                    
+                                                <!-- الراتب الحالي -->
+                                                <div class="col col-lg-2">
+                                                    <div class="form-group">
+                                                        <input type="text" class="form-control" name="currentsalary[]" value="{{ old('currentsalary')[$index] }}" readonly>
+                                                    </div>
+                                                </div>
+                                    
+                                                <!-- الراتب المطلوب -->
+                                                <div class="col col-lg-2">
+                                                    <div class="form-group">
+                                                        <input type="text" class="form-control" name="askingsallary[]" value="{{ old('askingsallary')[$index] }}" readonly>
+                                                    </div>
+                                                </div>
+                                    
+                                                <!-- زر الحذف -->
                                                 <div class="col col-lg-1">
-                                                    <label for="examplesection1"> حـذف </label>
+                                                    <input required id="worker_id" name="dele[]" type="hidden" value="' + workerid + '">
+                                                    <a onclick="removeWorker(this);" href="javascript:void(0);">
+                                                    <i class="fa fa-sharp fa-solid fa-x btn btn-danger btn-sm">X</i>
+                                                    </a>
                                                 </div>
                                             </div>
-                                            <div class="pends" id="pends"></div>                                
+                                            @endforeach
+                                        @endif
+                                        
                                         </div>
                                     </div>
                                 </div>
                             </div>
+                        </div>
 
-
-
-
-
-                            {{--  --}}
-
-
-
-
-
-
-
-							</div>
-                            <div class="modal-footer">
-                                <button class="btn ripple btn-primary" type="submit">حفظ</button>
-                            </div>
-						</div>
-					</div>
-
-
-
-
-
-
-
-
-
-					
-
-				</div>
-            </form>
-				<!-- row closed -->
-			</div>
-			<!-- Container closed -->
-		</div>
-		<!-- main-content closed -->
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn ripple btn-primary" type="submit">{{ trans('pages/workers/default.submit') }}</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
 @endsection
 @section('js')
 
+
+
 <script>
 
+
 $(document).ready(function () {
-    // تنفيذ الكود عند تغيير قيمة order_id
-    $(document).on("change", "#order_id", function () {
-        let orderId = $("#order_id").val();
-        
+    var oldBoxes = @json(old('box', []));
+
+    function fetchWorkers(orderId) {
         if (!orderId) {
             console.warn("لم يتم تحديد Order ID، لن يتم تنفيذ الطلب.");
             return;
         }
 
-        console.log("تم تغيير orderId إلى:", orderId);
+        console.log("جلب العمال للطلب:", orderId);
 
         $.ajax({
-            url: "{{ url('/dashboard/available_worker') }}/" + orderId,
-            type: 'GET',
-            success: function (response) {
-                console.log("Available workers:", response);
+    url: "{{ url('/dashboard/available_worker') }}/" + orderId,
+    type: 'GET',
+    success: function (response) {
+        console.log("العمال المتاحين:", response);
 
-                // التحقق مما إذا كان هناك عمال متاحين
-                if (response.length === 0) {
-                    $('#example1 tbody').html('<tr><td colspan="7">لا يوجد عمال متاحين</td></tr>');
-                    return;
-                }
+        // التحقق مما إذا كان هناك عمال متاحين
+        if (response.length === 0) {
+            $('#interviewDateTables tbody').html('<tr><td colspan="7">لا يوجد عمال متاحين</td></tr>');
+            return;
+        }
 
-                // تفريغ الجدول قبل إدراج البيانات الجديدة
-                $('#example1 tbody').empty();
+        // إذا كان DataTable موجودًا، قم بتحديث البيانات بدلاً من تهيئة الجدول مرة أخرى
+        var table = $('#interviewDateTables').DataTable();
+        table.clear();  // مسح البيانات السابقة
 
-                $.each(response, function (index, worker) {
-                    var row = `
+        // إضافة البيانات الجديدة
+        $.each(response, function (index, worker) {
+
+            var row = `
                         <tr>
                             <td>
                                 <input onclick="addChecked(this);" 
-                                    name="box[]" 
-                                    id="box" 
-                                    data-name="${worker.worker_name}" 
-                                    data-employeement="${worker.worker_status}" 
-                                    data-workerid="${worker.id}" 
-                                    data-residencestatus="${worker.residence_status.residence_status_name}" 
-                                    data-askingsallary="${worker.worker_detail.asking_salary}" 
-                                    data-currentsalary="${worker.worker_detail.current_salary}" 
-                                    data-potition="${worker.worker_detail.potition.postion_name}" 
-                                    data-nationality="${worker.worker_detail.nationality.nationality_name}" 
-                                    type="checkbox" class="box" value="${worker.id}">
+                                name="box[]" data-name="${worker.worker_name}" 
+                                data-workerid="${worker.id}" 
+                                data-residencestatus="${worker.residence_num}" 
+                                data-askingsallary="${worker.worker_detail.asking_sallary || 'غير متوفر'}" 
+                                data-currentsalary="${worker.worker_detail.current_salary || 'غير متوفر'}" 
+                                data-potition="${worker.worker_detail.potition.postion_name || 'غير متوفر'}" 
+                                data-nationality="${worker.worker_detail.nationality || 'غير متوفر'}" 
+                                type="checkbox" class="box" value="${worker.id}"
+                                ${ oldBoxes.includes(worker.id.toString()) ? 'checked' : '' }>
                             </td>
                             <td>${worker.worker_name}</td>
-                            <td>${worker.worker_detail.nationality.nationality_name}</td>
-                            <td>${worker.worker_detail.potition.postion_name}</td>
-                            <td>${worker.worker_detail.current_salary}</td>
-                            <td>${worker.worker_detail.asking_salary}</td>
-                            <td>${worker.residence_status.residence_status_name}</td>
+                            <td>${worker.worker_detail.nationality || 'غير متوفر'}</td>
+                            <td>${worker.worker_detail.potition.postion_name || 'غير متوفر'}</td>
+                            <td>${worker.worker_detail.current_salary || 'غير متوفر'}</td>
+                            <td>${worker.worker_detail.asking_sallary || 'غير متوفر'}</td>
+                            <td>${worker.residence_num}</td>
                         </tr>
                     `;
-                    $('#example1 tbody').append(row);
-                });
-            },
-            error: function (xhr) {
-                console.error("Error fetching workers:", xhr.responseText);
-                $('#example1 tbody').html('<tr><td colspan="7">حدث خطأ أثناء جلب البيانات</td></tr>');
-            }
+
+            // var row = `
+            //     <tr>
+            //         <td>
+            //             <input onclick="addChecked(this);" 
+            //             name="box[]" data-name="${worker.worker_name}" 
+            //             data-workerid="${worker.id}" 
+            //             data-residencestatus="${worker.residence_num}" 
+            //             data-askingsallary="${worker.worker_detail.asking_sallary}" 
+            //             data-currentsalary="${worker.worker_detail.current_salary}" 
+            //             data-potition="${worker.worker_detail.potition.postion_name}" 
+            //             data-nationality="${worker.worker_detail.nationality}" 
+            //             type="checkbox" class="box" value="${worker.id}"
+            //             ${ oldBoxes.includes(worker.id.toString()) ? 'checked' : '' }>
+            //         </td>
+            //         <td>${worker.worker_name}</td>
+            //         <td>${worker.worker_detail.nationality}</td>
+            //         <td>${worker.worker_detail.potition.postion_name}</td>
+            //         <td>${worker.worker_detail.current_salary}</td>
+            //         <td>${worker.worker_detail.asking_sallary}</td>
+            //         <td>${worker.residence_num}</td>
+            //     </tr>
+            // `;
+           
+           
+            table.row.add($(row)).draw();  // إضافة الصف الجديد للـ DataTable
         });
+    }
+});
+
+    
+    }
+
+    // التحقق مما إذا كان هناك قيمة لـ order_id عند تحميل الصفحة
+    let initialOrderId = $("#order_id").val();
+    if (initialOrderId) {
+        fetchWorkers(initialOrderId);
+    }
+
+    // تنفيذ الكود عند تغيير order_id يدويًا
+    $("#order_id").on("change", function () {
+        fetchWorkers($(this).val());
     });
 });
 
-
-// $(document).ready(function () {
-
-//     $(document).on("change", "#order_id", function () {
-//         let table = $("#example1").DataTable(); // الحصول على كائن DataTable
-
-//         let orderId = $(this).val();
-
-//         if (!orderId) {
-//             console.warn("لم يتم تحديد Order ID، لن يتم تنفيذ الطلب.");
-//             return;
-//         }
-
-//         console.log("تم تغيير orderId إلى:", orderId);
-
-//         $.ajax({
-//             url: "{{ url('/dashboard/available_worker') }}/" + orderId,
-//             type: "GET",
-//             dataType: "json",
-//             success: function (response) {
-//                 console.log("Available workers:", response);
-
-//                 table.clear(); // تفريغ الجدول قبل إعادة تعبئته
-
-//                 if (response.length === 0) {
-//                     table.row.add([
-//                         "لا يوجد عمال متاحين", "", "", "", "", "", ""
-//                     ]).draw();
-//                     return;
-//                 }
-
-//                 $.each(response, function (index, worker) {
-//                     table.row.add([
-//                         `<input onclick="addChecked(this);" 
-//                             name="box[]" 
-//                             data-name="${worker.worker_name}" 
-//                             data-employeement="${worker.worker_status}" 
-//                             data-workerid="${worker.id}" 
-//                             data-residencestatus="${worker.residence_status.residence_status_name}" 
-//                             data-askingsallary="${worker.worker_detail.asking_sallary}" 
-//                             data-currentsalary="${worker.worker_detail.current_salary}" 
-//                             data-position="${worker.worker_detail.position.postion_name}" 
-//                             data-nationality="${worker.worker_detail.nationality.nationality_name}" 
-//                             type="checkbox" class="box" value="${worker.id}">`,
-//                         worker.worker_name,
-//                         worker.worker_detail.nationality.nationality_name,
-//                         worker.worker_detail.potition.postion_name, // ✅ تصحيح الاسم
-//                         worker.worker_detail.current_salary,
-//                         worker.worker_detail.asking_sallary,
-//                         worker.residence_status.residence_status_name
-
-//                     ]);
-//                 });
-
-//                 table.draw(); // تحديث الجدول بعد إدخال البيانات
-//             },
-//             error: function (xhr) {
-//                 console.error("Error fetching workers:", xhr.responseText);
-//                 table.clear().row.add(["حدث خطأ أثناء جلب البيانات", "", "", "", "", "", ""]).draw();
-//             }
-//         });
-//     });
-// });
-
-
-</script>
-
-<script>
-    // $(document).ready(function() {
-    //     $('.SlectBox').SumoSelect();
-    // });
-
 function addChecked(t) {
-    if ($(t).is(':checked')) {
-        $(t).attr('checked', 'checked');
-    } else {
-        $(t).attr('checked', false);
-    }
+    $(t).prop("checked", $(t).is(':checked'));
 }
 
 $('button.biw').click(function(evt) {
@@ -375,8 +376,8 @@ $('button.biw').click(function(evt) {
     $(".box:checked").each(function() {
         var workerid = $(this).data('workerid');
 
-        // التحقق مما إذا كان العامل موجودًا بالفعل
-        if ($("#pends input[value='" + workerid + "']").length > 0) {
+        // التحقق مما إذا كان العامل موجودًا بالفعل في القائمة
+        if ($("#pends input[name='worker_id[]'][value='" + workerid + "']").length > 0) {
             return; // إذا كان موجودًا، لا تضفه مرة أخرى
         }
 
@@ -388,124 +389,84 @@ $('button.biw').click(function(evt) {
             nationality = $(this).data('nationality'),
             employeement = $(this).data('employeement');
 
+        var workerRow = `
+            <div class="row">
+                <!-- معرف العامل (مخفي) -->
+                <div class="col col-lg-3" style="display: none">
+                    <div class="form-group">
+                        <input type="text" id="worker_id" class="form-control" name="worker_id[]" value="${workerid}">
+                    </div>
+                </div>
 
-        $('#pends').append('<div class="row"> ' +
-            '<div class="col col-lg-3" style="display: none">  ' +
-            '<div class="form-group">' +
-            '<input type="text" id"worker_id" class="form-control" name="worker_id[]" value="' + workerid + '" >' +
-            '</div>' +
-            '</div>' +
-            '<div class="col col-lg-3" style="display: none">' +
-            '<div class="form-group">' +
-            '<input type="text" id"interview_id" class="form-control" name="interview_id[]" value="' + interviewid + '" >' +
-            '</div>' +
-            '</div>' +
-            '<div class="col col-lg-3">' +
-            '<div class="form-group">' +
-            '<input type="text" id"worker_name" class="form-control" value="' + name + '" readonly>' +
-            '</div>' +
-            '</div>' +
-            '<div class="col col-lg-2">' +
-            '<div class="form-group">' +
-            '<input type="text" id"nationality" class="form-control" value="' + nationality + '" readonly>' +
-            '</div>' +
-            '</div>' +
-            '<div class="col col-lg-2">' +
-            '<div class="form-group">' +
-            '<input type="text" id"potition" class="form-control" value="' + potition + '" readonly>' +
-            '</div>' +
-            '</div>' +
-            '<div class="col col-lg-2">' +
-            '<div class="form-group">' +
-            '<input type="text" id"currentsalary" class="form-control" value="' + currentsalary + '" readonly>' +
-            '</div>' +
-            '</div>' +
-            '<div class="col col-lg-2">' +
-            '<div class="form-group">' +
-            '<input type="text" id"askingsallary" class="form-control" value="' + askingsallary + '" readonly>' +
-            '</div>' +
-            '</div>' +
-            '<div class="col col-lg-1" id="dele_btn">' +
-            '<div class="form-group">' +
-            '<input required id="worker_id" name="dele[]" type="hidden" value="' + workerid + '">' +
-            '<a onclick="removeOrder(this);" href="javascript:void(0);">' +
-            '<i class="fa fa-sharp fa-solid fa-x btn btn-danger btn-sm">X</i>' +
-            '</a>' +
-            '</div>' +
-            '</div>' +
-            '</div>');
+                <!-- معرف المقابلة (مخفي) -->
+                <div class="col col-lg-3" style="display: none">
+                    <div class="form-group">
+                        <input type="text" id="interview_id" class="form-control" name="interview_id[]" value="${interviewid}">
+                    </div>
+                </div>
+
+                <!-- اسم العامل -->
+                <div class="col col-lg-3">
+                    <div class="form-group">
+                        <input type="text" id="worker_name" name="worker_name[]" class="form-control" value="${name}" readonly>
+                    </div>
+                </div>
+
+                <!-- الجنسية -->
+                <div class="col col-lg-2">
+                    <div class="form-group">
+                        <input type="text" name="nationality[]" class="form-control" value="${nationality}" readonly>
+                    </div>
+                </div>
+
+                <!-- الوظيفة -->
+                <div class="col col-lg-2">
+                    <div class="form-group">
+                        <input type="text" id="potition" name="potition[]" class="form-control" value="${potition}" readonly>
+                    </div>
+                </div>
+
+                <!-- الراتب الحالي -->
+                <div class="col col-lg-2">
+                    <div class="form-group">
+                        <input type="text" id="currentsalary" name="currentsalary[]" class="form-control" value="${currentsalary}" readonly>
+                    </div>
+                </div>
+
+                <!-- الراتب المطلوب -->
+                <div class="col col-lg-2">
+                    <div class="form-group">
+                        <input type="text" id="askingsallary" name="askingsallary[]" class="form-control" value="${askingsallary}" readonly>
+                    </div>
+                </div>
+
+                <!-- زر الحذف -->
+                <div class="col col-lg-1">
+                    <input required id="worker_id" name="dele[]" type="hidden" value="' + workerid + '">
+                    <a onclick="removeWorker(this);" href="javascript:void(0);">
+                    <i class="fa fa-sharp fa-solid fa-x btn btn-danger btn-sm">X</i>
+                    </a>
+                </div>
+                
+            </div>
+        `;
+
+        $('#pends').append(workerRow);
     });
 });
 
-// function removeOrder(t) {
-//     var curent_id = $(t).parent().find('input[name*=dele]').val();
-
-//     $(".box:checked").each(function() {
-//         if ($(this).val() == curent_id) {
-//             $(this).prop("checked", false);
-//         }
-//     });
-//     $(t).closest('.row').remove();
-// }
-
-
-            
-            
-            
-            
-            
-function removeOrder(t) {
-    var deletedRow = $(t).closest('.row'); // الحصول على الصف المحذوف
-    var workerId = deletedRow.find('#worker_id').val();
-    
-    var workerName = deletedRow.find('#worker_name').val() || 'غير معروف';
-    var nationality = deletedRow.find('#nationality').val() || 'غير معروف';
-    var position = deletedRow.find('#potition').val() || 'غير معروف';
-    var currentSalary = deletedRow.find('#current_salary').val() || 'غير محدد';
-    var askingSalary = deletedRow.find('#asking_sallary').val() || 'غير محدد';
-
-    console.log(`إعادة العامل: ${workerName}, الجنسية: ${nationality}, المهنة: ${position}`);
-
-    // إلغاء تحديد العامل من القائمة المؤقتة
-    $(".box:checked").each(function() {
-        if ($(this).val() == workerId) {
-            $(this).prop("checked", false); // إزالة التحديد
-        }
-    });
-
-    // الحصول على كائن DataTable
-    var table = $('#example1').DataTable();
-
-    // التحقق مما إذا كان العامل موجودًا بالفعل في الجدول
-    if ($(`#example1 tbody input[value="${workerId}"]`).length === 0) {
-        // إضافة العامل إلى الجدول
-        table.row.add([
-            `<input onclick="addChecked(this);" name="box[]" id="box" 
-                data-name="${workerName}" 
-                data-workerid="${workerId}" 
-                data-nationality="${nationality}" 
-                data-potition="${position}" 
-                data-currentsalary="${currentSalary}" 
-                data-askingsallary="${askingSalary}" 
-                type="checkbox" class="box" value="${workerId}">`,
-            workerName,
-            nationality,
-            position,
-            currentSalary,
-            askingSalary,
-            '<span class="badge badge-success">تم الاسترجاع</span>'
-        ]).draw(false); // تحديث الجدول بدون إعادة تحميل الصفحة
-
-        console.log(`تمت إعادة العامل: ${workerName} إلى الجدول`);
-    } else {
-        console.log(`❌ العامل ${workerName} موجود بالفعل في الجدول`);
-    }
-
-    // حذف الصف من القائمة المؤقتة
-    deletedRow.remove();
+function removeWorker(btn) {
+    var row = $(btn).closest('.row');
+    var workerId = row.find('#worker_id').val();
+    $(".box[value='" + workerId + "']").prop("checked", false);
+    row.remove();
 }
 
 
 
 </script>
+
+
+
+
 @endsection

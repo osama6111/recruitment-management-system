@@ -11,9 +11,21 @@ $(function(e) {
 		}
 	});
 	table.buttons().container()
-	.appendTo( '#example_wrapper .col-md-6:eq(0)' );		
+	.appendTo( '#example_wrapper .col-md-6:eq(0)' );
+	
+	$('#interviewDateTables').DataTable({
+		paging: true, // تعطيل التنقل بين الصفحات
+		info: true,   // إخفاء عدد النتائج
+		language: {
+			searchPlaceholder: 'Search...',
+			sSearch: '',
+			lengthMenu: '_MENU_',
+		}
+	});
 	
 	$('#example1').DataTable({
+		paging: false, // تعطيل التنقل بين الصفحات
+		info: false,   // إخفاء عدد النتائج
 		language: {
 			searchPlaceholder: 'Search...',
 			sSearch: '',
@@ -53,6 +65,7 @@ $(function(e) {
 	//Details display datatable
 	$('#example-1').DataTable( {
 		responsive: true,
+		paging: false, // تعطيل التنقل بين الصفحات
 		language: {
 			searchPlaceholder: 'Search...',
 			sSearch: '',

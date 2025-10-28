@@ -9,10 +9,19 @@ use App\Models\Worker;
 use App\Models\WorkerDetail;
 use Exception;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class ContractsController extends Controller 
 {
+
+    public function __construct()
+    {
+      $this->middleware('permission:Contracts', ['only' => ['index']]);
+      $this->middleware('permission:End Contracts', ['only' => ['edit', 'update']]);
+      $this->middleware('permission:Delete Contracts', ['only' => ['destroy']]);
+
+    }
 
   /**
    * Display a listing of the resource.
@@ -22,11 +31,18 @@ class ContractsController extends Controller
   public function index()
   {
 
-    $contracts = Contract::with(['interview', 'order', 'worker']) // تحميل العلاقات دفعة واحدة
-        ->active() // استخدام الـ Scope لجلب العقود النشطة فقط
-        ->latest() // ترتيب من الأحدث إلى الأقدم
-        ->paginate(10); // تقسيم الصفحات
 
+    $contracts = Contract::active()
+        ->with([
+            'order:id,serial_number,client_id',
+            'order.client:id,client_name,company',
+            'worker:id,worker_name'
+            ])
+        ->latest()
+        ->paginate(10); 
+
+
+ 
     return view('pages.contracts.index', compact('contracts'));
     
 

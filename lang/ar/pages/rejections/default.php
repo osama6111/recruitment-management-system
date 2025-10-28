@@ -15,7 +15,7 @@ return [
     'delete_rejections' => ' حذف رفض  ',
     'warnig_rejections' => ' هل انت متأكد من عملية الحذف ؟  ',
     'interview' => ' طـلب مقـابـلة   ',
-
+    
     // table seting
     'submit' => ' حفظ البيانات  ',
     'processes' => ' العمليات  ',
@@ -24,7 +24,18 @@ return [
     'add' => ' اضافة  ',
     'show' => ' اسـتـعـراض  ',
 
-    'delete_selected_rows' => 'حذف الـرفض المختارة',
+    'choice' => ' اختر   ',
+    'back' => '   ارجاع ',
+
+    'rating' => ' تقييم   ',
+
+    'cancel' => ' الغاء   ',
+    'save' => ' حفظ   ',
+
+
+
+    'delete_selected_rows' => 'حذف الـطـلـب المختارة',
+    'No_data_available_to_display' => ' لا تـوجـد بـيـانـات لـعـرضـهـا ',
 
 
     'delete' => ' حذف  ',

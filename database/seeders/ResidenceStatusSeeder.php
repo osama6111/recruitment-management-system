@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\ResidenceStatus;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -16,15 +15,16 @@ class ResidenceStatusSeeder extends Seeder
     {
         $residence_status_datas = [ 
             [
-                'ar'=> 'سـاريـة'
+                'en' => 'Active'
             ],
             [
-                'ar'=> 'مـنـتـهـيـة'
+                'en' => 'Expired'
             ],
             [
-                'ar'=> 'فـتـرة سـمـاح  '
+                'en' => 'Grace Period'
             ]
-         ];
+        ];
+        
 
          
         DB::table('residence_status')->delete();
@@ -33,7 +33,7 @@ class ResidenceStatusSeeder extends Seeder
         {
             ResidenceStatus::create([
             
-                'residence_status_name' => $data['ar']
+                'residence_status_name' => $data['en']
             ]);
         }
     }

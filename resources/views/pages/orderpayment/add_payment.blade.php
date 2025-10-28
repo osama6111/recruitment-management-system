@@ -1,5 +1,14 @@
 @extends('layouts.master')
 @section('css')
+<style>
+    .required {
+    color: #FF0000;  /* اللون الأحمر الفاتح */
+    font-weight: bold;
+    margin-left: 5px;
+    font-size: 16px; /* حجم مناسب */
+}
+
+</style>
 @endsection
 @section('page-header')
 				<!-- breadcrumb -->
@@ -44,8 +53,8 @@
                                         <i class="icon-rocket text-success"></i>
                                     </div>
                                     <div class="mr-auto">
-                                        <h5 class="tx-13"> الـمـدفـوع </h5>
-                                        <h2 class="mb-0 tx-22 mb-1 mt-1">{{ $orders ->payment_total }}</h2>
+                                        <h5 class="tx-13"> {{ trans('pages/orderpayment/labels.comper_payed') }} </h5>
+                                        <h2 class="mb-0 tx-22 mb-1 mt-1">{{ \App\Models\OrderPayment::where('order_id', $orders->id)->sum('price') }}</h2>
                                     </div>
                                 </div>
                             </div>
@@ -60,8 +69,8 @@
                                         <i class="icon-paypal text-danger"></i>
                                     </div>
                                     <div class="mr-auto">
-                                        <h5 class="tx-13">الـمـتـبـقـي</h5>
-                                        <h2 class="mb-0 tx-22 mb-1 mt-1">{{ $orders ->price_total - $orders ->payment_total }}</h2>
+                                        <h5 class="tx-13">{{ trans('pages/orderpayment/labels.remaine') }}</h5>
+                                        <h2 class="mb-0 tx-22 mb-1 mt-1">{{ \App\Models\OrderDetail::where('order_id', $orders->id)->sum('order_price_total') - \App\Models\OrderPayment::where('order_id', $orders->id)->sum('price') }}</h2>
                                     </div>
                                 </div>
                             </div>
@@ -94,37 +103,58 @@
                             <div class="row">
                                 <div class="col col-lg-6">
                                     <div class="form-group">
-                                        <label for="examplesection1">{{  trans('pages/orderpayment/labels.price') }} </label>
-                                        <input type="text" class="form-control" id="price" name="price" >
+                                        <label for="examplesection1">
+                                            {{ trans('pages/orderpayment/labels.price') }} 
+                                            <span class="required">*</span>
+                                        </label>
+                                        <input type="text" class="form-control" id="price" name="price" required>
                                     </div>
                                 </div>
                                 <div class="col col-lg-6">
                                     <div class="mb-4">
-                                        <p class="mg-b-10"> {{  trans('pages/orderpayment/labels.pay_type') }}</p>
-                                        <select name="pay_type" class="form-control SlectBox" onclick="console.log($(this).val())" onchange="console.log('change is firing')">
-                                        <option value="" selected disabled>-- حدد  --</option>
-                                            <option value="1">{{  trans('pages/orderpayment/labels.pay_cash') }}</option>
-                                            <option value="2">{{  trans('pages/orderpayment/labels.pay_cash') }}</option>
+                                        <p class="mg-b-10">
+                                            {{ trans('pages/orderpayment/labels.pay_type') }}
+                                            <span class="required">*</span>
+                                        </p>
+                                        <select name="pay_type" class="form-control SlectBox" required>
+                                            <option value="" selected disabled>-- {{ trans('pages/orderpayment/default.choice') }} --</option>
+                                            <option value="1">{{ trans('pages/orderpayment/labels.pay_cash') }}</option>
+                                            <option value="2">{{ trans('pages/orderpayment/labels.pay_card') }}</option>
+                                       
                                         </select>
                                     </div>
                                 </div>
                             </div>
+                            
+                            <div class="row">
+                                <div class="col-sm-12 col-md-12 col-lg-12">
+                                    <div class="custom-file">
+                                        <label class="custom-file-label" for="customFile">
+                                            {{ trans('pages/orderpayment/labels.payment_receipt_file') }} 
+                                            <span class="required">*</span>
+                                        </label>
+                                        <input class="custom-file-input" id="customFile" type="file" name="payment_receipt_file" required>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            
 
-                            <div class="col col-lg-6" style="display: none">
+                            <div class="col col-lg-6" style="display: none;">
                                 <div class="form-group">
                                     <label for="examplesection1">price_total</label>
-                                    <input type="text" class="form-control" id="price_total" name="price_total" value="{{ $orders ->price_total }}">
+                                    <input type="hidden" class="form-control" id="price_total" name="price_total" value="{{ \App\Models\OrderDetail::where('order_id', $orders->id)->sum('order_price_total') - \App\Models\OrderPayment::where('order_id', $orders->id)->sum('price') }}">
                                 </div>
                             </div>
 
-                            <div class="col col-lg-6" style="display: none">
+                            <div class="col col-lg-6" style="display: none;">
                                 <div class="form-group">
                                     <label for="examplesection1">payment_total</label>
                                     <input type="text" class="form-control" id="payment_total" name="" value="{{ $orders ->payment_total }}">
                                 </div>
                             </div>
 
-                            <div class="col col-lg-6" style="display: none">
+                            <div class="col col-lg-6" style="display: none;">
                                 <div class="form-group">
                                     <label for="examplesection1"> validation </label>
                                     <input type="text" class="form-control" id="comperPayed" name="Remaining" >
@@ -132,8 +162,9 @@
                             </div>
 
 							</div>
+
                             <div class="modal-footer">
-                                <button class="btn ripple btn-primary" type="submit">حفظ</button>
+                                <button class="btn ripple btn-primary" type="submit">{{ trans('pages/orderpayment/default.save') }}</button>
                             </div>
 						</div>
 					</div>
@@ -157,6 +188,31 @@
 		<!-- main-content closed -->
 @endsection
 @section('js')
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+    bsCustomFileInput.init(); // تشغيل مكتبة Bootstrap
+    
+    // البحث عن جميع حقول الإدخال وتحديث النص الافتراضي إلى "تصفح"
+    document.querySelectorAll('.custom-file-input').forEach(function(input) {
+        let label = input.nextElementSibling;
+        if (label && label.classList.contains("custom-file-label")) {
+            label.innerText = "تصفح"; // تغيير النص يدويًا
+        }
+
+        input.addEventListener('change', function () {
+            let fileName = this.files.length > 0 ? this.files[0].name : "لم يتم اختيار ملف";
+            label.innerText = fileName; // تحديث النص عند اختيار ملف
+        });
+    });
+});
+
+
+</script>
+
+
+
+
 
 <script>
 

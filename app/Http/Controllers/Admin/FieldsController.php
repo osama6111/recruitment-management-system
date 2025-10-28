@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\pages\StoreFieldsRequest;
+use App\Http\Requests\Pages\StoreFieldsRequest;
 use App\Models\Field;
 use Exception;
 use Illuminate\Http\Request;

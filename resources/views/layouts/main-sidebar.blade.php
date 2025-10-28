@@ -1,11 +1,12 @@
+
 <!-- main-sidebar -->
 		<div class="app-sidebar__overlay" data-toggle="sidebar"></div>
 		<aside class="app-sidebar sidebar-scroll">
 			<div class="main-sidebar-header active">
-				{{-- <a class="desktop-logo logo-light active" href="{{ url('/' . $page='index') }}"><img src="{{URL::asset('assets/img/brand/logo.png')}}" class="main-logo" alt="logo"></a> --}}
-				{{-- <a class="desktop-logo logo-dark active" href="{{ url('/' . $page='index') }}"><img src="{{URL::asset('assets/img/brand/logo-white.png')}}" class="main-logo dark-theme" alt="logo"></a> --}}
-				{{-- <a class="logo-icon mobile-logo icon-light active" href="{{ url('/' . $page='index') }}"><img src="{{URL::asset('assets/img/brand/favicon.png')}}" class="logo-icon" alt="logo"></a> --}}
-				{{-- <a class="logo-icon mobile-logo icon-dark active" href="{{ url('/' . $page='index') }}"><img src="{{URL::asset('assets/img/brand/favicon-white.png')}}" class="logo-icon dark-theme" alt="logo"></a> --}}
+				{{-- <a class="desktop-logo logo-light active" href="{{ url('/' . $page='index') }}"><img src="{{URL::asset('assets/img/brand/taayen.JFIF')}}" class="main-logo" alt="logo"></a> --}}
+				{{-- <a class="desktop-logo logo-dark active" href="{{ url('/' . $page='index') }}"><img src="{{URL::asset('assets/img/brand/taayen.JFIF')}}" class="main-logo dark-theme" alt="logo"></a> --}}
+				{{-- <a class="logo-icon mobile-logo icon-light active" href="{{ url('/' . $page='index') }}"><img src="{{URL::asset('assets/img/brand/taayen.JFIF')}}" class="logo-icon" alt="logo"></a> --}}
+
 			</div>
 			<div class="main-sidemenu">
 				<div class="app-sidebar__user clearfix">
@@ -15,64 +16,231 @@
 						</div>
 						<div class="user-info">
 							<h4 class="font-weight-semibold mt-3 mb-0"> {{ Auth::user()->name }} </h4>
-							<span class="mb-0 text-muted"> مدير التطبيق </span>
+							<span class="mb-0 text-muted"> {{ Auth::user()->roles->pluck('name')->first() }}   </span>
 						</div>
 					</div>
 				</div>
 				<ul class="side-menu">
-					<li class="side-item side-item-category">الرئيسية</li>
+					@if(auth()->user()->can('Dashboard')) 
+					<li class="side-item side-item-category">{{ trans('template/common.dashboard') }}</li>
 					<li class="slide">
-						<a class="side-menu__item" href="{{ route('dashboard') }}"><svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" viewBox="0 0 24 24" ><path d="M0 0h24v24H0V0z" fill="none"/><path d="M5 5h4v6H5zm10 8h4v6h-4zM5 17h4v2H5zM15 5h4v2h-4z" opacity=".3"/><path d="M3 13h8V3H3v10zm2-8h4v6H5V5zm8 16h8V11h-8v10zm2-8h4v6h-4v-6zM13 3v6h8V3h-8zm6 4h-4V5h4v2zM3 21h8v-6H3v6zm2-4h4v2H5v-2z"/></svg><span class="side-menu__label">الرئيسية</span></a>
-					</li>
+						<a class="side-menu__item" href="{{ route('dashboard') }}">
+							<svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" viewBox="0 0 24 24" fill="currentColor">
+								<path d="M4 4h16v2H4V4zm-1 4h18l1 4H2l1-4zm2 6h14v6H5v-6z"/>
+							</svg>
+							<span class="side-menu__label">{{ trans('template/common.dashboard') }}</span>
+						</a>
+											</li>
+					@endif
 
-					<li class="slide">
-						<a class="side-menu__item" href="{{ route('clients.index') }}"><svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon"  viewBox="0 0 24 24" ><path d="M0 0h24v24H0V0z" fill="none"/><path d="M5 5h4v4H5zm10 10h4v4h-4zM5 15h4v4H5zM16.66 4.52l-2.83 2.82 2.83 2.83 2.83-2.83z" opacity=".3"/><path d="M16.66 1.69L11 7.34 16.66 13l5.66-5.66-5.66-5.65zm-2.83 5.65l2.83-2.83 2.83 2.83-2.83 2.83-2.83-2.83zM3 3v8h8V3H3zm6 6H5V5h4v4zM3 21h8v-8H3v8zm2-6h4v4H5v-4zm8-2v8h8v-8h-8zm6 6h-4v-4h4v4z"/></svg><span class="side-menu__label"> العملاء </span></a>
-					</li>
 
+					@if(auth()->user()->can('Clients'))
 					<li class="slide">
-						<a class="side-menu__item" href="{{ route('workers.index') }}"><svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon"  viewBox="0 0 24 24" ><path d="M0 0h24v24H0V0z" fill="none"/><path d="M5 5h4v4H5zm10 10h4v4h-4zM5 15h4v4H5zM16.66 4.52l-2.83 2.82 2.83 2.83 2.83-2.83z" opacity=".3"/><path d="M16.66 1.69L11 7.34 16.66 13l5.66-5.66-5.66-5.65zm-2.83 5.65l2.83-2.83 2.83 2.83-2.83 2.83-2.83-2.83zM3 3v8h8V3H3zm6 6H5V5h4v4zM3 21h8v-8H3v8zm2-6h4v4H5v-4zm8-2v8h8v-8h-8zm6 6h-4v-4h4v4z"/></svg><span class="side-menu__label"> الـعـمـال </span></a>
+						<a class="side-menu__item" href="{{ route('clients.index') }}">
+							<svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" viewBox="0 0 24 24" fill="currentColor">
+								<path d="M12 2C10.34 2 9 3.34 9 5s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3zm0 12c-3.31 0-6 2.69-6 6h12c0-3.31-2.69-6-6-6z"/>
+							</svg>
+							<span class="side-menu__label">{{ trans('template/common.clients') }}</span>
+						</a>
+											
 					</li>
+					@endif
 
+					@if(auth()->user()->can('Workers'))
 					<li class="slide">
-						<a class="side-menu__item" data-toggle="slide" href="{{ url('/' . $page='#') }}"><svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" viewBox="0 0 24 24"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M12 4C9.24 4 7 6.24 7 9c0 2.85 2.92 7.21 5 9.88 2.11-2.69 5-7 5-9.88 0-2.76-2.24-5-5-5zm0 7.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" opacity=".3"/><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zM7 9c0-2.76 2.24-5 5-5s5 2.24 5 5c0 2.88-2.88 7.19-5 9.88C9.92 16.21 7 11.85 7 9z"/><circle cx="12" cy="9" r="2.5"/></svg><span class="side-menu__label"> الـطـلـبـات</span><i class="angle fe fe-chevron-down"></i></a>
+						<a class="side-menu__item" href="{{ route('workers.index') }}">
+							<svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" viewBox="0 0 24 24" fill="currentColor">
+								<path d="M12 2C10.34 2 9 3.34 9 5s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3zm0 12c-3.31 0-6 2.69-6 6h12c0-3.31-2.69-6-6-6zM4 16c0-4 3-7 8-7s8 3 8 7H4z"/>
+							</svg>
+							<span class="side-menu__label">{{ trans('template/common.workers') }}</span>
+						</a>
+											
+					</li>
+					@endif
+
+					@if(auth()->user()->can('Orders'))
+					<li class="slide">
+						<a class="side-menu__item" data-toggle="slide" href="{{ url('/' . $page='#') }}">
+							<svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" viewBox="0 0 24 24" fill="currentColor">
+								<path d="M3 6h18v2H3V6zm0 5h18v2H3v-2zm0 5h18v2H3v-2z"/>
+							</svg>
+							<span class="side-menu__label">{{ trans('template/common.orders_list') }}</span>
+							<i class="angle fe fe-chevron-down"></i>
+						</a>
+												
 						<ul class="slide-menu">
-							<li><a class="slide-item" href="{{ URL::route('orders.index') }}"> طلبات جارية </a></li>							
-							<li><a class="slide-item" href="{{ URL::route('ordercompletions.index') }}"> طلبات مكتملة </a></li>
-							<li><a class="slide-item" href="{{ URL::route('ordercomments.index') }}"> طلبات معلقة </a></li>
-							<li><a class="slide-item" href="{{ URL::route('orderrejections.index') }}"> طلبات مرفوضة </a></li>
+							@if(auth()->user()->can('Update Order'))
+							<li><a class="slide-item" href="{{ URL::route('orders.create') }}">{{ trans('template/common.add_orders') }}</a></li>							
+							@endif
+							@if(auth()->user()->can('Orders'))
+								<li><a class="slide-item" href="{{ URL::route('orders.index') }}">{{ trans('template/common.orders') }}</a></li>							
+							@endif
+							@if(auth()->user()->can('Order Completions'))
+								<li><a class="slide-item" href="{{ URL::route('ordercompletions.index') }}"> {{ trans('template/common.ordercompletions') }}</a></li>
+							@endif
+							@if(auth()->user()->can('Order Pendings'))
+								<li><a class="slide-item" href="{{ URL::route('ordercomments.index') }}"> {{ trans('template/common.ordercomments') }}</a></li>
+							@endif
+							@if(auth()->user()->can('Order Refunds'))
+								<li><a class="slide-item" href="{{ URL::route('orderrejections.index') }}"> {{ trans('template/common.orderrejections') }}</a></li>
+							@endif
+						</ul>
+					</li>
+					@endif
 
+					@if(auth()->user()->can('Interviews'))
+
+					<li class="slide">
+						<a class="side-menu__item" href="{{ route('interviews.index') }}">
+							<svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" viewBox="0 0 24 24" fill="currentColor">
+								<path d="M12 2C10.34 2 9 3.34 9 5s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3zm0 12c-3.31 0-6 2.69-6 6h12c0-3.31-2.69-6-6-6zM4 16c0-4 3-7 8-7s8 3 8 7H4z"/>
+							</svg>
+							<span class="side-menu__label">{{ trans('template/common.interviews') }}</span>
+						</a>
+											
+					</li>
+				
+					@endif
+
+
+					@if(auth()->user()->can('Ratings'))
+					<li class="slide">
+						<a class="side-menu__item" data-toggle="slide" href="{{ url('/' . $page='#') }}">
+							<svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" viewBox="0 0 24 24" fill="currentColor">
+								<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.86L12 17.77l-6.18 3.23L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+							</svg>
+							<span class="side-menu__label"> {{ trans('template/common.ratings_list') }} </span>
+							<i class="angle fe fe-chevron-down"></i>
+						</a>
+												
+						<ul class="slide-menu">
+
+							@if(auth()->user()->can('Ratings'))
+								<li><a class="slide-item" href="{{ Route('ratings.index') }}">  {{ trans('template/common.ratings') }}   </a></li>
+							@endif
+							@if(auth()->user()->can('Accepteds'))
+								<li><a class="slide-item" href="{{ Route('acceptances.index') }}">  {{ trans('template/common.acceptances') }}   </a></li>
+							@endif
+							@if(auth()->user()->can('Rejecteds'))
+								<li><a class="slide-item" href="{{ route('rejections.index') }}"> {{ trans('template/common.rejections') }}  </a></li>
+							@endif
+							@if(auth()->user()->can('Employment Contracts'))
+								<li><a class="slide-item" href="{{ route('employmentcontracts.index') }}">  {{ trans('template/common.employmentcontracts') }}    </a></li>
+							@endif
+						</ul>
+					</li>
+					@endif
+
+					@if(auth()->user()->can('Contracts'))
+					<li class="slide">
+						<a class="side-menu__item"  href="{{ route('contracts.index') }}">
+							<svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" viewBox="0 0 24 24" fill="currentColor">
+								<path d="M16 1H4c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V7l-6-6zm2 18H6V3h9v5h5v11zM9 13h6v2H9zm0 4h6v2H9z"/>
+							</svg>
+							<span class="side-menu__label"> {{ trans('template/common.contracts') }} </span>
+						</a>
+											
+					</li>
+					@endif
+
+					
+					@if(auth()->user()->can('Reports'))
+
+					<li class="slide">
+						<a class="side-menu__item" data-toggle="slide" href="{{ url('/' . $page='#') }}">
+							<svg xmlns="http://www.w3.org/2000/svg"  class="side-menu__icon" viewBox="0 0 24 24" fill="currentColor">
+								<path d="M3 3v18h18V3H3zm16 16H5V5h14v14zM7 14h3v3H7v-3zm4-4h3v7h-3v-7zm4-3h3v10h-3V7z"/>
+							</svg>
+							<span class="side-menu__label"> {{ trans('template/common.report_list') }} </span>
+							<i class="angle fe fe-chevron-down"></i>
+
+						</a>
+												
+						<ul class="slide-menu">
+
+							@if(auth()->user()->can('Reports Order'))  
+							<li><a class="slide-item" href="{{ route('reports.order') }}">{{ trans('template/common.orderreport') }} </a></li>
+							@endif
+							@if(auth()->user()->can('Reports Order Details'))  
+							<li><a class="slide-item" href="{{ route('reports.orderdetails') }}"> {{ trans(key: 'template/common.orderdetailsreport') }}    </a></li>
+							@endif
+							@if(auth()->user()->can('Reports Order Payments')) 
+							<li><a class="slide-item" href="{{ route('reports.orderpayments') }}"> {{ trans('template/common.orderpaymentsreport') }}     </a></li>
+							@endif
+							@if(auth()->user()->can('Reports Interview'))  
+							<li><a class="slide-item" href="{{ route('reports.interviewreport') }}"> {{ trans('template/common.interviewreport') }}  </a></li>
+							@endif
+							@if(auth()->user()->can('Reports Interviewre Details')) 
+							<li><a class="slide-item" href="{{ route('reports.interviewredetailsport') }}"> {{ trans('template/common.interviewredetailsport') }}     </a></li>
+							@endif
+							@if(auth()->user()->can('Reports Worker')) 
+							<li><a class="slide-item" href="{{ route('reports.workerrport') }}"> {{ trans('template/common.workerrport') }}  </a></li>
+							@endif
+							@if(auth()->user()->can('Reports Acceptance'))  
+							<li><a class="slide-item" href="{{ route('reports.acceptancereport') }}"> {{ trans('template/common.acceptancereport') }}  </a></li>
+							@endif
+							@if(auth()->user()->can('Reports Rejection')) 
+							<li><a class="slide-item" href="{{ route('reports.rejectionreport') }}"> {{ trans('template/common.rejectionreport') }}  </a></li>
+							@endif
+							@if(auth()->user()->can('Reports Contract'))  
+							<li><a class="slide-item" href="{{ route('reports.contractreport') }}"> {{ trans('template/common.contractreport') }}  </a></li>
+							@endif
 
 						</ul>
 					</li>
+					
+					@endif
 
 
+					@if(auth()->user()->can('Users'))
 					<li class="slide">
-						<a class="side-menu__item" data-toggle="slide" href="{{ url('/' . $page='#') }}"><svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" viewBox="0 0 24 24"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M12 4C9.24 4 7 6.24 7 9c0 2.85 2.92 7.21 5 9.88 2.11-2.69 5-7 5-9.88 0-2.76-2.24-5-5-5zm0 7.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" opacity=".3"/><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zM7 9c0-2.76 2.24-5 5-5s5 2.24 5 5c0 2.88-2.88 7.19-5 9.88C9.92 16.21 7 11.85 7 9z"/><circle cx="12" cy="9" r="2.5"/></svg><span class="side-menu__label">  عـمـلـيـات الـتـقـيـيـم </span><i class="angle fe fe-chevron-down"></i></a>
-						<ul class="slide-menu">
-							<li><a class="slide-item" href="{{ Route('interviews.index') }}">  الـمـقـابـلات   </a></li>
-							<li><a class="slide-item" href="{{ Route('ratings.index') }}">  الـتـقـيـيـم   </a></li>
-							<li><a class="slide-item" href="{{ Route('acceptances.index') }}">  الـمـقـبـوليـن   </a></li>
-							<li><a class="slide-item" href="{{ Route('rejections.index') }}"> الـمـرفـوضـين  </a></li>
-							<li><a class="slide-item" href="{{ Route('employmentcontracts.index') }}"> عقود توظيف  </a></li>
+						<a class="side-menu__item" data-toggle="slide" href="{{ url('/' . $page='#') }}">
+							<svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" viewBox="0 0 24 24" fill="currentColor">
+								<path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5s-3 1.34-3 3 1.34 3 3 3zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4zm8 0c-.33 0-.66.02-1 .05 2.33 1.02 4 2.58 4 3.95v2h4v-2c0-2.66-5.33-4-8-4z"/>
+							</svg>
+							<span class="side-menu__label"> {{ trans('template/common.users') }} </span>
+							<i class="angle fe fe-chevron-down"></i>
 
+						</a>
+												
+						<ul class="slide-menu">
+							@if(auth()->user()->can('Users'))
+								<li><a class="slide-item" href="{{ route('users.index') }}"> {{ trans('template/common.users_list') }} </a></li>
+							@endif
+							@if(auth()->user()->can('Roles'))
+								<li><a class="slide-item" href="{{ route('roles.index') }}"> {{ trans('template/common.roles') }}  </a></li>
+							@endif
 						</ul>
 					</li>
+					@endif
 
+					@if(auth()->user()->can('Internal Tables'))
 					<li class="slide">
-						<a class="side-menu__item" href="{{ route('contracts.index') }}"><svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon"  viewBox="0 0 24 24" ><path d="M0 0h24v24H0V0z" fill="none"/><path d="M5 5h4v4H5zm10 10h4v4h-4zM5 15h4v4H5zM16.66 4.52l-2.83 2.82 2.83 2.83 2.83-2.83z" opacity=".3"/><path d="M16.66 1.69L11 7.34 16.66 13l5.66-5.66-5.66-5.65zm-2.83 5.65l2.83-2.83 2.83 2.83-2.83 2.83-2.83-2.83zM3 3v8h8V3H3zm6 6H5V5h4v4zM3 21h8v-8H3v8zm2-6h4v4H5v-4zm8-2v8h8v-8h-8zm6 6h-4v-4h4v4z"/></svg><span class="side-menu__label"> الـتـعـاقدات </span></a>
-					</li>
+						<a class="side-menu__item" data-toggle="slide" href="{{ url('/' . $page='#') }}">
+							<svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" viewBox="0 0 24 24" fill="currentColor">
+								<path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5s-3 1.34-3 3 1.34 3 3 3zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4zm8 0c-.33 0-.66.02-1 .05 2.33 1.02 4 2.58 4 3.95v2h4v-2c0-2.66-5.33-4-8-4z"/>
+							</svg>
+							<span class="side-menu__label"> {{ trans('template/common.internal_tables') }} </span>
+							<i class="angle fe fe-chevron-down"></i>
 
-
-
-
-					<li class="slide">
-						<a class="side-menu__item" data-toggle="slide" href="{{ url('/' . $page='#') }}"><svg xmlns="http://www.w3.org/2000/svg" class="side-menu__icon" viewBox="0 0 24 24"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M12 4C9.24 4 7 6.24 7 9c0 2.85 2.92 7.21 5 9.88 2.11-2.69 5-7 5-9.88 0-2.76-2.24-5-5-5zm0 7.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" opacity=".3"/><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zM7 9c0-2.76 2.24-5 5-5s5 2.24 5 5c0 2.88-2.88 7.19-5 9.88C9.92 16.21 7 11.85 7 9z"/><circle cx="12" cy="9" r="2.5"/></svg><span class="side-menu__label"> الـمـسـتـخـدمـيـن</span><i class="angle fe fe-users"></i></a>
+						</a>
+												
 						<ul class="slide-menu">
-							<li><a class="slide-item" href="#"> عـرض </a></li>
-							<li><a class="slide-item" href="#"> اضـافـة مـجـمـوعـة </a></li>
-
+							@if(auth()->user()->can('Igama'))
+							<li><a class="slide-item" href="{{ route('residences.index') }}"> {{ trans('template/common.residences') }} </a></li>
+							@endif
+							@if(auth()->user()->can('Postions'))
+								<li><a class="slide-item" href="{{ route('postions.index') }}"> {{ trans('template/common.postions') }} </a></li>
+							@endif
+							@if(auth()->user()->can('How Know Us'))
+								<li><a class="slide-item" href="{{ route('adsgates.index') }}"> {{ trans('template/common.adsgates') }}  </a></li>
+							@endif
 						</ul>
 					</li>
+					@endif
+
+
+					
 
 
 				</ul>
